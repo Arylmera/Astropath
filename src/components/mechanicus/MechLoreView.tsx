@@ -1,35 +1,29 @@
 import type { ReactNode } from 'react'
 import { formatFileId } from '@/lib/lexicon'
-import { createArchiveView } from '@/components/shared/createArchiveView'
-import type { ManifestField } from '@/components/shared/ArchiveLoreView'
+import ArchiveLoreView, { type ManifestField } from '@/components/shared/ArchiveLoreView'
 import CogEmblem from './CogEmblem'
-
-const PresetView = createArchiveView({
-  datasetKey: 'admech',
-  archiveLabel: 'Adeptus Mechanicus',
-  numeral: <CogEmblem />,
-  numeralClass: 'forge-roman',
-  classification: 'Classified · Ferrum',
-})
 
 interface Props {
   id: string
   title: string
-  epithet?: string
+  epithet: string
   kicker: ReactNode
-  classification?: string
-  manifest?: ManifestField[]
+  manifest: ManifestField[]
   onBack: () => void
-  backLabel?: string
+  backLabel: string
   image?: string
 }
 
-export default function MechLoreView({ id, manifest = [], ...rest }: Props) {
+export default function MechLoreView({ id, ...rest }: Props) {
   return (
-    <PresetView
+    <ArchiveLoreView
+      datasetKey="admech"
+      archiveLabel="Adeptus Mechanicus"
+      classification="Classified · Ferrum"
+      numeral={<CogEmblem />}
+      numeralClass="forge-roman"
       id={id}
       filename={`FILE-${formatFileId(id)}`}
-      manifest={manifest}
       {...rest}
     />
   )
