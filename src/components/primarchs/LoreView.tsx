@@ -1,5 +1,5 @@
 import type { Primarch } from '@/data/types'
-import { allegianceClass, formatFileId } from '@/lib/lexicon'
+import { allegianceClass, formatFileId, withoutArticle } from '@/lib/lexicon'
 import { createArchiveView } from '@/components/shared/createArchiveView'
 
 interface Props {
@@ -37,7 +37,7 @@ export default function LoreView({ primarch, onBack }: Props) {
       ]}
       image={primarch.portrait}
       onBack={onBack}
-      footerBackLabel={primarch.name.replace(/^The\s+/, '')}
+      footerBackLabel={withoutArticle(primarch.name)}
     />
   )
 }

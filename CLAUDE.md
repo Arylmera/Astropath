@@ -43,19 +43,18 @@ Section index (line → banner / block):
 ### src/data/astropath.ts (9 lines)
 Aggregator. Default export `DATA: AstropathData = { primarchs, legions, mechanicus, mechCategories, sororitas }`. Re-exports from `./primarchs`, `./legions`, `./mechanicus`, `./sororitas`. Single data entry point.
 
-### src/App.tsx (~449 lines)
-Root component: nav state, theme switching, view routing.
+### src/App.tsx (229 lines)
+Root component: nav state, theme switching, view routing. Record layouts live in their archive's folder under `src/components/`.
 - State: `nav {view, id}`, `theme` (void|archive|cathedral|codex), `mechTab`.
 - LocalStorage keys: `astropath.nav`, `astropath.theme`, `astropath.mechTab`.
-- Views → screens: `galaxy`→PrimarchsScreen; `primarch`→Lexicon; `lore`→LoreView; `legion`→LegionView; `mechanicus|forge|forge-lore|mech-entry|mech-lore`→AdeptusMechanicusScreen; `sororitas|order|order-lore`→AdeptaSororitasScreen.
-- Helpers: `archiveOf(view)` maps view→archive section; `RecordLink` renders lexicon cross-links; `MECH_CHIP_FIELDS` lists Mechanicus entry chips.
+- Views → components: `galaxy`→PrimarchsScreen; `primarch`→PrimarchLexicon; `lore`→LoreView; `legion`→LegionView; `mechanicus`→AdeptusMechanicusScreen; `forge`→ForgeLexicon; `forge-lore`→ForgeLoreView; `mech-entry`→MechEntryLexicon; `mech-lore`→MechEntryLoreView; `sororitas`→AdeptaSororitasScreen; `order`→OrderLexicon or SororitasRecordView; `order-lore`→SororitasRecordView.
+- Helpers: `archiveOf(view)` maps view→archive section; `findById` looks a record up.
 
 Section index:
-- `1–17` — imports
-- `19–22` — localStorage keys (`NAV_KEY`, `THEME_KEY`, `MECH_TAB_KEY`) + `sororitasDataset`
-- `24–33` — `MECH_PORTRAIT` constant + `mechPortraitFor(image?)`
-- `34–49` — `MechStringField` type + `MECH_CHIP_FIELDS` table
-- `51–67` — `loadNav` / `loadTheme` / `loadMechTab`
-- `68–73` — `archiveOf(view)`
-- `74–98` — `RecordLink` shared lexicon-link component
-- `100–end` — `export default function App()` body: state, effects (incl. scroll-to-top on nav), view switch, theme + tab handlers
+- `1` — imports
+- `23` — localStorage keys
+- `27` — `loadNav` / `loadTheme` / `loadMechTab`
+- `44` — `archiveOf(view)`
+- `50` — `NOT_FOUND`, `findById`, `MECH_ENTRIES`
+- `58` — `App()`: state, effects (incl. scroll-to-top on nav), record lookups, breadcrumb label
+- `101` — view switch, then the page shell

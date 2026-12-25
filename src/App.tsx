@@ -4,28 +4,25 @@ import type { Nav, Theme, View } from '@/data/types'
 import DATA from '@/data/astropath'
 import Chrome from '@/components/shared/Chrome'
 import Tweaks from '@/components/shared/Tweaks'
-import Lexicon from '@/components/shared/Lexicon'
 import LegionView from '@/components/primarchs/LegionView'
 import LoreView from '@/components/primarchs/LoreView'
-import CogEmblem from '@/components/mechanicus/CogEmblem'
-import MechLoreView from '@/components/mechanicus/MechLoreView'
-import { mechEntryFields } from '@/components/mechanicus/mechEntryFields'
+import PrimarchLexicon from '@/components/primarchs/PrimarchLexicon'
+import ForgeLexicon from '@/components/mechanicus/ForgeLexicon'
+import ForgeLoreView from '@/components/mechanicus/ForgeLoreView'
+import MechEntryLexicon from '@/components/mechanicus/MechEntryLexicon'
+import MechEntryLoreView from '@/components/mechanicus/MechEntryLoreView'
+import OrderLexicon from '@/components/adeptaSororitas/OrderLexicon'
 import SororitasRecordView from '@/components/adeptaSororitas/SororitasRecordView'
-import StainedGlass from '@/components/adeptaSororitas/StainedGlass'
 import PrimarchsScreen from '@/screens/PrimarchsScreen'
 import AdeptusMechanicusScreen from '@/screens/AdeptusMechanicusScreen'
 import type { Tab as MechTab } from '@/screens/mechTabs'
 import AdeptaSororitasScreen from '@/screens/AdeptaSororitasScreen'
 import { sororitasEntries } from '@/data/sororitasEntries'
-import { allegianceClass, formatFileId } from '@/lib/lexicon'
+import { withoutArticle } from '@/lib/lexicon'
 
 const NAV_KEY      = 'astropath.nav'
 const THEME_KEY    = 'astropath.theme'
 const MECH_TAB_KEY = 'astropath.mechTab'
-
-function mechPortraitFor(image?: string) {
-  return image ? <img src={image} alt="" decoding="async" /> : <CogEmblem />
-}
 
 function loadNav(): Nav {
   try {
@@ -50,31 +47,13 @@ function archiveOf(view: View): string {
   return 'primarchs'
 }
 
-interface RecordLinkProps {
-  kicker: string
-  name: string
-  arrow?: string
-  className?: string
-  onOpen: () => void
+const NOT_FOUND = <div className="view"><p>Not found.</p></div>
+
+function findById<T extends { id: string }>(records: T[], id: string | null): T | null {
+  return records.find(record => record.id === id) ?? null
 }
 
-function RecordLink({ kicker, name, arrow = 'Open record →', className = 'lore-link', onOpen }: RecordLinkProps) {
-  return (
-    <div
-      className={`lexicon-links ${className}`}
-      onClick={onOpen}
-      role="button"
-      tabIndex={0}
-      onKeyDown={e => e.key === 'Enter' && onOpen()}
-    >
-      <div className="lexicon-links-l">
-        <div className="lexicon-links-kicker">{kicker}</div>
-        <div className="lexicon-links-name">{name}</div>
-      </div>
-      <div className="lexicon-links-arrow">{arrow}</div>
-    </div>
-  )
-}
+const MECH_ENTRIES = Object.values(DATA.mechCategories).flat()
 
 export default function App() {
   const [nav,     setNav]     = useState<Nav>(loadNav)
@@ -97,12 +76,12 @@ export default function App() {
 
   const go = (view: View, id: string | null = null) => setNav({ view, id })
 
-  const primarch  = nav.id ? (DATA.primarchs.find(p  => p.id  === nav.id) ?? null) : null
-  const legion    = nav.id ? (DATA.legions.find(l   => l.id  === nav.id) ?? null) : null
-  const forge      = nav.id ? (DATA.mechanicus.find(f => f.id === nav.id) ?? null) : null
-  const mechEntry  = nav.id ? (Object.values(DATA.mechCategories).flat().find(e => e.id === nav.id) ?? null) : null
-  const order     = nav.id ? (DATA.sororitas.find(o  => o.id === nav.id) ?? null) : null
-  const sororitasEntry = nav.id ? (sororitasEntries.find((entry) => entry.id === nav.id) ?? null) : null
+  const primarch       = findById(DATA.primarchs, nav.id)
+  const legion         = findById(DATA.legions, nav.id)
+  const forge          = findById(DATA.mechanicus, nav.id)
+  const mechEntry      = findById(MECH_ENTRIES, nav.id)
+  const order          = findById(DATA.sororitas, nav.id)
+  const sororitasEntry = findById(sororitasEntries, nav.id)
 
   const currentLabel: string | null = (() => {
     if (nav.view === 'primarch' || nav.view === 'lore') return primarch?.name ?? null
@@ -113,94 +92,39 @@ export default function App() {
     return null
   })()
 
-  const handleArchive = (v: View) => go(v)
-  const handleHome    = () => go('galaxy')
-
-  const getPrimarchLegion = (p: typeof primarch) => {
-    if (!p || !p.legionId) return null
-    return DATA.legions.find(l => l.id === p.legionId) ?? null
-  }
-  const getLegionPrimarch = (l: typeof legion) => {
-    if (!l) return null
-    return DATA.primarchs.find(p => p.id === l.primarchId) ?? null
+  const openMechRecord = (id: string) => {
+    const entry = findById(MECH_ENTRIES, id)
+    setMechTab(entry ? entry.category : 'Forge Worlds')
+    go(entry ? 'mech-entry' : 'forge', id)
   }
 
   const renderView = () => {
     switch (nav.view) {
       case 'galaxy':
+        return <PrimarchsScreen primarchs={DATA.primarchs} onOpen={id => go('primarch', id)} />
+
+      case 'primarch':
+        if (!primarch) return NOT_FOUND
         return (
-          <PrimarchsScreen
-            primarchs={DATA.primarchs}
-            onOpen={id => go('primarch', id)}
+          <PrimarchLexicon
+            primarch={primarch}
+            legion={findById(DATA.legions, primarch.legionId)}
+            onBack={() => go('galaxy')}
+            onOpenRecord={() => go('lore', primarch.id)}
+            onOpenLegion={id => go('legion', id)}
           />
         )
-
-      case 'primarch': {
-        if (!primarch) return <div className="view"><p>Not found.</p></div>
-        const metaLabel = primarch.isEmperor ? 'EMPEROR' : 'PRIMARCH'
-        const leg = getPrimarchLegion(primarch)
-        return (
-          <Lexicon
-            variant={primarch.isEmperor ? 'emperor' : 'primarch'}
-            portrait={<img src={primarch.portrait} alt={primarch.name} decoding="async" />}
-            meta={[
-              `${metaLabel} · ${primarch.num}`,
-              primarch.homeworld.toUpperCase(),
-              `FILE · ${formatFileId(primarch.id)}`,
-            ]}
-            roman={primarch.roman}
-            backLabel="Galaxy Map"
-            onBack={() => go('galaxy')}
-            kicker={<>
-              <span className="lexicon-kicker-num">
-                {primarch.roleLabel ?? 'Primarch'}{primarch.isEmperor ? '' : ` ${primarch.num}`}
-              </span>
-              <span>·</span>
-              <span>{primarch.legion}</span>
-            </>}
-            name={primarch.name}
-            epithet={primarch.epithet}
-            chips={[
-              { label: 'Homeworld', value: primarch.homeworld },
-              { value: primarch.allegiance, className: allegianceClass(primarch.allegiance) },
-              ...(!primarch.isEmperor ? [{ label: 'Legion', value: primarch.num }] : []),
-              { label: 'Status', value: primarch.status },
-            ]}
-            lore={(primarch.lore ?? []).slice(0, 1)}
-          >
-            <RecordLink
-              kicker={`Full Archive Record · ${metaLabel} · ${primarch.num}`}
-              name={`Read the complete file on ${primarch.name.replace(/^The\s+/, '')}`}
-              onOpen={() => go('lore', primarch.id)}
-            />
-            {leg && (
-              <RecordLink
-                className=""
-                kicker={`His Legion · ${leg.num} · ${leg.allegiance}`}
-                name={leg.name}
-                arrow="Open file →"
-                onOpen={() => go('legion', leg.id)}
-              />
-            )}
-          </Lexicon>
-        )
-      }
 
       case 'lore':
-        if (!primarch) return <div className="view"><p>Not found.</p></div>
-        return (
-          <LoreView
-            primarch={primarch}
-            onBack={() => go('primarch', primarch.id)}
-          />
-        )
+        if (!primarch) return NOT_FOUND
+        return <LoreView primarch={primarch} onBack={() => go('primarch', primarch.id)} />
 
       case 'legion':
-        if (!legion) return <div className="view"><p>Not found.</p></div>
+        if (!legion) return NOT_FOUND
         return (
           <LegionView
             legion={legion}
-            primarch={getLegionPrimarch(legion)}
+            primarch={findById(DATA.primarchs, legion.primarchId)}
             onOpenPrimarch={id => go('primarch', id)}
             onBack={() => go('galaxy')}
           />
@@ -213,217 +137,64 @@ export default function App() {
             entries={DATA.mechCategories}
             tab={mechTab}
             onTabChange={setMechTab}
-            onOpen={id => {
-              if (DATA.mechanicus.some(f => f.id === id)) {
-                setMechTab('Forge Worlds')
-                go('forge', id)
-              } else {
-                const entry = Object.values(DATA.mechCategories).flat().find(e => e.id === id)
-                if (entry) setMechTab(entry.category)
-                go('mech-entry', id)
-              }
-            }}
+            onOpen={openMechRecord}
           />
         )
 
-      case 'forge': {
-        if (!forge) return <div className="view"><p>Not found.</p></div>
+      case 'forge':
+        if (!forge) return NOT_FOUND
         return (
-          <Lexicon
-            variant="forge"
-            portrait={mechPortraitFor(forge.image)}
-            portraitClass="forge-portrait"
-            meta={[
-              `FORGE · SEGMENTUM ${forge.segmentum.toUpperCase()}`,
-              forge.primacy.toUpperCase(),
-              `FILE · ${formatFileId(forge.id)}`,
-            ]}
-            roman="⚙"
-            romanClass="forge-roman"
-            backLabel="Forge Worlds"
+          <ForgeLexicon
+            forge={forge}
             onBack={() => go('mechanicus')}
-            kicker={<>
-              <span className="lexicon-kicker-num">Forge World</span>
-              <span>·</span>
-              <span>Segmentum {forge.segmentum}</span>
-            </>}
-            name={forge.name}
-            epithet={forge.epithet}
-            chips={[
-              { label: 'Titan Legion', value: forge.titanLegion },
-              { label: 'Dogma',        value: forge.dogma },
-              { label: 'Colours',      value: forge.colors },
-              { label: 'Primacy',      value: forge.primacy },
-              { label: 'Fabricator',   value: forge.fabricator },
-            ]}
-            lore={(forge.lore ?? []).slice(0, 1)}
-            loreLabel="Lore"
-          >
-            <RecordLink
-              kicker={`Full Archive Record · FORGE WORLD · SEGMENTUM ${forge.segmentum.toUpperCase()}`}
-              name={`Read the complete file on ${forge.name.replace(/^The\s+/, '')}`}
-              onOpen={() => go('forge-lore', forge.id)}
-            />
-          </Lexicon>
-        )
-      }
-
-      case 'forge-lore': {
-        if (!forge) return <div className="view"><p>Not found.</p></div>
-        return (
-          <MechLoreView
-            id={forge.id}
-            title={forge.name}
-            epithet={forge.epithet}
-            kicker={<>
-              <span>FORGE WORLD</span>
-              <span className="lore-mast-sep">—</span>
-              <span>Segmentum {forge.segmentum}</span>
-            </>}
-            manifest={[
-              { label: 'Segmentum',    value: forge.segmentum },
-              { label: 'Titan Legion', value: forge.titanLegion },
-              { label: 'Fabricator',   value: forge.fabricator },
-              { label: 'Primacy',      value: forge.primacy },
-            ]}
-            backLabel={`Back to ${forge.name} lexicon`}
-            onBack={() => go('forge', forge.id)}
-            image={forge.image}
+            onOpenRecord={() => go('forge-lore', forge.id)}
           />
         )
-      }
 
-      case 'mech-entry': {
-        if (!mechEntry) return <div className="view"><p>Not found.</p></div>
+      case 'forge-lore':
+        if (!forge) return NOT_FOUND
+        return <ForgeLoreView forge={forge} onBack={() => go('forge', forge.id)} />
+
+      case 'mech-entry':
+        if (!mechEntry) return NOT_FOUND
         return (
-          <Lexicon
-            variant="forge"
-            portrait={mechPortraitFor(mechEntry.image)}
-            portraitClass="forge-portrait"
-            meta={[
-              mechEntry.category.toUpperCase(),
-              'ADEPTUS MECHANICUS',
-              `FILE · ${formatFileId(mechEntry.id)}`,
-            ]}
-            roman="⚙"
-            romanClass="forge-roman"
-            backLabel={mechEntry.category}
+          <MechEntryLexicon
+            entry={mechEntry}
             onBack={() => go('mechanicus')}
-            kicker={<>
-              <span className="lexicon-kicker-num">{mechEntry.category}</span>
-              <span>·</span>
-              <span>Adeptus Mechanicus</span>
-            </>}
-            name={mechEntry.title}
-            epithet={mechEntry.epithet}
-            chips={mechEntryFields(mechEntry)}
-            lore={(mechEntry.lore ?? []).slice(0, 1)}
-            loreLabel="Lore"
-          >
-            <RecordLink
-              kicker={`Full Archive Record · ${mechEntry.category.toUpperCase()}`}
-              name={`Read the complete file on ${mechEntry.title.replace(/^The\s+/, '')}`}
-              onOpen={() => go('mech-lore', mechEntry.id)}
-            />
-          </Lexicon>
-        )
-      }
-
-      case 'mech-lore': {
-        if (!mechEntry) return <div className="view"><p>Not found.</p></div>
-        const manifest = [
-          { label: 'Category', value: mechEntry.category },
-          ...(mechEntry.homeworld ? [{ label: 'Homeworld', value: mechEntry.homeworld }] : []),
-          ...(mechEntry.status    ? [{ label: 'Status',    value: mechEntry.status    }] : []),
-        ]
-        return (
-          <MechLoreView
-            id={mechEntry.id}
-            title={mechEntry.title}
-            epithet={mechEntry.epithet}
-            kicker={<>
-              <span>{mechEntry.category.toUpperCase()}</span>
-              <span className="lore-mast-sep">—</span>
-              <span>Adeptus Mechanicus</span>
-            </>}
-            manifest={manifest}
-            backLabel={`Back to ${mechEntry.title} lexicon`}
-            onBack={() => go('mech-entry', mechEntry.id)}
-            image={mechEntry.image}
+            onOpenRecord={() => go('mech-lore', mechEntry.id)}
           />
         )
-      }
+
+      case 'mech-lore':
+        if (!mechEntry) return NOT_FOUND
+        return <MechEntryLoreView entry={mechEntry} onBack={() => go('mech-entry', mechEntry.id)} />
 
       case 'sororitas':
-        return (
-          <AdeptaSororitasScreen
-            entries={sororitasEntries}
-            onOpen={id => go('order', id)}
-          />
-        )
+        return <AdeptaSororitasScreen entries={sororitasEntries} onOpen={id => go('order', id)} />
 
-      case 'order': {
-        if (!order && sororitasEntry) {
+      case 'order':
+        if (order) {
           return (
-            <SororitasRecordView
-              entry={sororitasEntry}
+            <OrderLexicon
+              order={order}
               onBack={() => go('sororitas')}
+              onOpenRecord={sororitasEntry ? () => go('order-lore', order.id) : undefined}
             />
           )
         }
-        if (!order) return <div className="view"><p>Not found.</p></div>
-        const [halo, gold, stroke] = order.glass
-        return (
-          <Lexicon
-            variant="order"
-            portrait={<StainedGlass icon={order.icon} halo={halo} gold={gold} stroke={stroke} />}
-            portraitClass="order-portrait"
-            meta={[
-              `ORDER MILITANT · ${order.matriarch.toUpperCase()}`,
-              order.convent.toUpperCase(),
-              `FILE · ${formatFileId(order.id)}`,
-            ]}
-            roman="✚"
-            romanClass="order-roman"
-            backLabel="Orders Militant"
-            onBack={() => go('sororitas')}
-            kicker={<>
-              <span className="lexicon-kicker-num">Order Militant</span>
-              <span>·</span>
-              <span>Founded {order.founded}</span>
-            </>}
-            name={order.name}
-            epithet={order.epithet}
-            chips={[
-              { label: 'Matriarch', value: order.matriarch },
-              { label: 'Convent',   value: order.convent },
-              { label: 'Parish',    value: order.parish },
-              { label: 'Colours',   value: order.colors },
-            ]}
-            lore={sororitasEntry ? order.lore.slice(0, 1) : order.lore}
-          >
-            {sororitasEntry && (
-              <RecordLink
-                kicker={`Full Archive Record · ORDER MILITANT · ${order.convent.toUpperCase()}`}
-                name={`Read the complete file on ${order.name.replace(/^The\s+/, '')}`}
-                onOpen={() => go('order-lore', order.id)}
-              />
-            )}
-          </Lexicon>
-        )
-      }
+        if (!sororitasEntry) return NOT_FOUND
+        return <SororitasRecordView entry={sororitasEntry} onBack={() => go('sororitas')} />
 
-      case 'order-lore': {
-        if (!sororitasEntry) return <div className="view"><p>Not found.</p></div>
+      case 'order-lore':
+        if (!sororitasEntry) return NOT_FOUND
         return (
           <SororitasRecordView
             entry={sororitasEntry}
             onBack={() => go(order ? 'order' : 'sororitas', order ? order.id : null)}
             backLabel={order ? `Back to ${order.name} lexicon` : undefined}
-            footerBackLabel={order?.name.replace(/^The\s+/, '')}
+            footerBackLabel={order ? withoutArticle(order.name) : undefined}
           />
         )
-      }
 
       default:
         return <div className="view"><p>Unknown view.</p></div>
@@ -435,8 +206,8 @@ export default function App() {
       <Chrome
         view={nav.view}
         archive={archiveOf(nav.view)}
-        onHome={handleHome}
-        onArchive={handleArchive}
+        onHome={() => go('galaxy')}
+        onArchive={view => go(view)}
         currentLabel={currentLabel}
       />
       <main className="app-main">
