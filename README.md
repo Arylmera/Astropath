@@ -29,6 +29,7 @@ npm run dev         # http://localhost:5137 (also exposed on LAN)
 npm run build       # tsc -b && vite build
 npm run typecheck
 npm run lint
+npm test            # node --test: data and rendered views
 npm run preview
 ```
 
