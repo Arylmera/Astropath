@@ -3,6 +3,7 @@ import type { Forge } from '@/data/types'
 import type { MechEntry, MechCategory } from '@/data/types/MechEntry'
 import { TABS, type Tab } from '@/screens/mechTabs'
 import MechanicalCog from '@/components/mechanicus/MechanicalCog'
+import { mechEntryFields } from '@/components/mechanicus/mechEntryFields'
 
 // ---- Tab config ------------------------------------------------------------
 
@@ -48,25 +49,8 @@ interface MechNode {
   name: string
   epithet: string
   sublabel: string
-  fields: [string, string][]
+  fields: { label: string; value: string }[]
   kicker: string
-}
-
-function entryFields(e: MechEntry): [string, string][] {
-  const pairs: [string, string][] = []
-  if (e.founded)    pairs.push(['Founded',    e.founded])
-  if (e.tier)       pairs.push(['Tier',       e.tier])
-  if (e.period)     pairs.push(['Period',     e.period])
-  if (e.homeworld)  pairs.push(['Homeworld',  e.homeworld])
-  if (e.allegiance) pairs.push(['Allegiance', e.allegiance])
-  if (e.aspect)     pairs.push(['Aspect',     e.aspect])
-  if (e.worship)    pairs.push(['Worship',    e.worship])
-  if (e.dogma)      pairs.push(['Dogma',      e.dogma])
-  if (e.colors)     pairs.push(['Colors',     e.colors])
-  if (e.strength)   pairs.push(['Strength',   e.strength])
-  if (e.specialty)  pairs.push(['Specialty',  e.specialty])
-  if (e.status)     pairs.push(['Status',     e.status])
-  return pairs
 }
 
 function forgeToNode(f: Forge): MechNode {
@@ -77,17 +61,17 @@ function forgeToNode(f: Forge): MechNode {
     sublabel: `SEG. ${f.segmentum.toUpperCase()}`,
     kicker: 'FORGE WORLD',
     fields: [
-      ['Titan Legion', f.titanLegion],
-      ['Primacy',      f.primacy],
-      ['Dogma',        f.dogma],
-      ['Segmentum',    f.segmentum],
+      { label: 'Titan Legion', value: f.titanLegion },
+      { label: 'Primacy',      value: f.primacy },
+      { label: 'Dogma',        value: f.dogma },
+      { label: 'Segmentum',    value: f.segmentum },
     ],
   }
 }
 
 function entryToNode(e: MechEntry, kicker: string): MechNode {
-  const fields = entryFields(e)
-  const sub    = fields[0]?.[1] ?? e.category
+  const fields = mechEntryFields(e)
+  const sub    = fields[0]?.value ?? e.category
   return {
     id: e.id,
     name: e.title,
@@ -240,8 +224,8 @@ export default function AdeptusMechanicusScreen({ forges, entries, onOpen, tab, 
               <p className="mech-focus-epithet">"{hovered.epithet}"</p>
               {hovered.fields.length > 0 && (
                 <div className="mech-focus-grid">
-                  {hovered.fields.map(([k, v]) => (
-                    <div key={k}><span>{k}</span><b>{v}</b></div>
+                  {hovered.fields.map(({ label, value }) => (
+                    <div key={label}><span>{label}</span><b>{value}</b></div>
                   ))}
                 </div>
               )}

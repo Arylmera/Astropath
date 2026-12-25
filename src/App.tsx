@@ -9,6 +9,7 @@ import LegionView from '@/components/primarchs/LegionView'
 import LoreView from '@/components/primarchs/LoreView'
 import CogEmblem from '@/components/mechanicus/CogEmblem'
 import MechLoreView from '@/components/mechanicus/MechLoreView'
+import { mechEntryFields } from '@/components/mechanicus/mechEntryFields'
 import SororitasRecordView from '@/components/adeptaSororitas/SororitasRecordView'
 import StainedGlass from '@/components/adeptaSororitas/StainedGlass'
 import PrimarchsScreen from '@/screens/PrimarchsScreen'
@@ -25,23 +26,6 @@ const MECH_TAB_KEY = 'astropath.mechTab'
 function mechPortraitFor(image?: string) {
   return image ? <img src={image} alt="" decoding="async" /> : <CogEmblem />
 }
-
-type MechStringField = 'founded' | 'tier' | 'period' | 'homeworld' | 'allegiance' | 'aspect' | 'worship' | 'dogma' | 'colors' | 'strength' | 'specialty' | 'status'
-
-const MECH_CHIP_FIELDS: [MechStringField, string][] = [
-  ['founded',    'Founded'],
-  ['tier',       'Tier'],
-  ['period',     'Period'],
-  ['homeworld',  'Homeworld'],
-  ['allegiance', 'Allegiance'],
-  ['aspect',     'Aspect'],
-  ['worship',    'Worship'],
-  ['dogma',      'Dogma'],
-  ['colors',     'Colors'],
-  ['strength',   'Strength'],
-  ['specialty',  'Specialty'],
-  ['status',     'Status'],
-]
 
 function loadNav(): Nav {
   try {
@@ -311,10 +295,6 @@ export default function App() {
 
       case 'mech-entry': {
         if (!mechEntry) return <div className="view"><p>Not found.</p></div>
-        const mechChips = MECH_CHIP_FIELDS.flatMap(([key, label]) => {
-          const value = mechEntry[key]
-          return value ? [{ label, value }] : []
-        })
         return (
           <Lexicon
             variant="forge"
@@ -336,7 +316,7 @@ export default function App() {
             </>}
             name={mechEntry.title}
             epithet={mechEntry.epithet}
-            chips={mechChips}
+            chips={mechEntryFields(mechEntry)}
             lore={(mechEntry.lore ?? []).slice(0, 1)}
             loreLabel="Lore"
           >
