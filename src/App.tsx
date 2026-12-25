@@ -14,13 +14,12 @@ import PrimarchsScreen from '@/screens/PrimarchsScreen'
 import AdeptusMechanicusScreen, { MechanicalCog } from '@/screens/AdeptusMechanicusScreen'
 import type { Tab as MechTab } from '@/screens/mechTabs'
 import AdeptaSororitasScreen from '@/screens/AdeptaSororitasScreen'
-import { DATASETS } from '@/lib/datasets'
+import { sororitasEntries } from '@/lib/datasets'
 import { allegianceClass, formatFileId } from '@/lib/lexicon'
 
 const NAV_KEY      = 'astropath.nav'
 const THEME_KEY    = 'astropath.theme'
 const MECH_TAB_KEY = 'astropath.mechTab'
-const sororitasDataset = DATASETS.find((dataset) => dataset.key === 'sororitas')
 
 const MECH_PORTRAIT = (
   <svg viewBox="-180 -180 360 360" width="100%" height="100%">
@@ -124,7 +123,7 @@ export default function App() {
   const forge      = nav.id ? (DATA.mechanicus.find(f => f.id === nav.id) ?? null) : null
   const mechEntry  = nav.id ? (Object.values(DATA.mechCategories).flat().find(e => e.id === nav.id) ?? null) : null
   const order     = nav.id ? (DATA.sororitas.find(o  => o.id === nav.id) ?? null) : null
-  const sororitasEntry = nav.id ? (sororitasDataset?.entries.find((entry) => entry.id === nav.id) ?? null) : null
+  const sororitasEntry = nav.id ? (sororitasEntries.find((entry) => entry.id === nav.id) ?? null) : null
 
   const currentLabel: string | null = (() => {
     if (nav.view === 'primarch' || nav.view === 'lore') return primarch?.name ?? null
@@ -383,7 +382,7 @@ export default function App() {
       case 'sororitas':
         return (
           <AdeptaSororitasScreen
-            entries={sororitasDataset?.entries ?? []}
+            entries={sororitasEntries}
             onOpen={id => go('order', id)}
           />
         )
