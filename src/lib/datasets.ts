@@ -19,20 +19,10 @@ export type Entry = RawEntry & {
   portrait: string | null
 }
 
-export type DatasetKey = 'primarchs' | 'space-marines' | 'admech' | 'sororitas'
-
 const sororitasModules = import.meta.glob<RawEntry>(
   '../assets/sororitas/*.json',
   { eager: true, import: 'default' },
 )
-
-// Lore is fetched as an asset rather than imported: `?raw` would inline ~11 MB
-// of markdown into JS chunks (up to 615 kB each) for the engine to parse.
-const loreUrls = import.meta.glob<string>('../assets/**/*.md', {
-  eager: true,
-  query: '?url',
-  import: 'default',
-})
 
 const portraitUrls = import.meta.glob<string>(
   '../assets/sororitas/*/portrait.{jpg,jpeg,png,webp,gif,svg}',
@@ -45,23 +35,6 @@ const portraitById = new Map<string, string>(
     return m ? [[m[1], url] as const] : []
   }),
 )
-
-function lorePath(datasetKey: DatasetKey, id: string): string {
-  return datasetKey === 'primarchs'
-    ? `../assets/primarchs/${id}/lore.md`
-    : `../assets/${datasetKey}/${id}.md`
-}
-
-export async function loadLore(
-  datasetKey: DatasetKey,
-  id: string,
-): Promise<string> {
-  const url = loreUrls[lorePath(datasetKey, id)]
-  if (!url) return ''
-  const res = await fetch(url)
-  if (!res.ok) throw new Error(`Lore fetch failed: ${res.status}`)
-  return res.text()
-}
 
 function initials(title: string): string {
   const words = title

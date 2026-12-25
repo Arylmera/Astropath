@@ -7,7 +7,7 @@ let loader, DATA, loadLore
 before(async () => {
   loader = await startModuleLoader()
   DATA = (await loader.load('/src/data/astropath.ts')).default
-  loadLore = (await loader.load('/src/lib/datasets.ts')).loadLore
+  loadLore = (await loader.load('/src/lib/lore.ts')).loadLore
 })
 after(() => loader.close())
 
