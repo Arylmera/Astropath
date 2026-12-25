@@ -77,10 +77,8 @@ function parseLoreMarkdown(md: string): LoreSection[] {
 
 function useLoreDocument(datasetKey: DatasetKey, id: string | null): LoreState {
   const cacheKey = id ? `${datasetKey}:${id}` : null
-  const state = useSyncExternalStore(
-    subscribeLore,
-    () => (cacheKey && _loreCache[cacheKey]) || IDLE
-  )
+  const getSnapshot = () => (cacheKey && _loreCache[cacheKey]) || IDLE
+  const state = useSyncExternalStore(subscribeLore, getSnapshot, getSnapshot)
   useEffect(() => {
     // Cache is shared, so an entry that already exists is loading or settled elsewhere.
     if (!cacheKey || !id || _loreCache[cacheKey]) return
