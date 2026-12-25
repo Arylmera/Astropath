@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import './App.css'
 import type { Nav, Theme, View } from '@/data/types'
 import DATA from '@/data/astropath'
 import Chrome from '@/components/shared/Chrome'

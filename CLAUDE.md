@@ -17,28 +17,28 @@ Local dev server runs at http://192.168.1.101:5137/
 ## Hot file map
 Before reading these files, pick the section from the index below and use `Read offset/limit` (e.g. `Read offset:220 limit:80`). Open the full file only when editing across regions. Update this map in the same commit if line numbers shift materially.
 
-### src/index.css (~628 lines)
+### src/index.css (~609 lines)
 Theme tokens + CSS variables. Four themes via `html[data-theme]`: void (default `:root`), archive, cathedral, codex.
-Token families: `--bg*`, `--text`, `--accent`, `--sor-glow` (Sororitas ambience), `--mech-*` (Mechanicus), `--forge-*` (Forge).
+Token families: `--bg*`, `--text`, `--accent`, `--sor-glow` (Sororitas ambience), `--mech-*` (Mechanicus).
 
 Section index (line → banner / block):
 - `1` — header comment + `:root` token block (void defaults)
-- `43` — `html[data-theme="archive"]` tokens
-- `77` — `html[data-theme="cathedral"]` tokens
-- `111` — `html[data-theme="codex"]` tokens
-- `145` — Base (incl. mobile overflow unlocks)
-- `174` — Chrome (incl. mobile header media query)
-- `225` — View container
-- `232` — Galaxy map (incl. responsive header/focus)
-- `315` — Lexicon
-- `357` — Legion
-- `400` — Tweaks
-- `430` — Misc (focus-visible, ::selection, reduced-motion)
-- `440` — Motion (riseIn, mechSpin, corePulse, dotPulse, staggers)
-- `481` — Lore record view
-- `542` — Mechanicus Archive
-- `575` — Sororitas Archive
-- `638` — Forge + Order lexicon portraits
+- `36` — `html[data-theme="archive"]` tokens
+- `63` — `html[data-theme="cathedral"]` tokens
+- `90` — `html[data-theme="codex"]` tokens
+- `117` — Base (incl. mobile overflow unlocks)
+- `146` — Chrome (incl. mobile header media query)
+- `197` — View container
+- `204` — Galaxy map (incl. responsive header/focus)
+- `285` — Lexicon
+- `327` — Legion
+- `370` — Tweaks
+- `400` — Misc (focus-visible, ::selection, reduced-motion)
+- `410` — Motion (riseIn, mechSpin, corePulse, dotPulse, staggers)
+- `451` — Lore record view
+- `509` — Mechanicus Archive
+- `540` — Sororitas Archive
+- `600` — Forge + Order lexicon portraits
 
 ### src/data/astropath.ts (9 lines)
 Aggregator. Default export `DATA: AstropathData = { primarchs, legions, mechanicus, mechCategories, sororitas }`. Re-exports from `./primarchs`, `./legions`, `./mechanicus`, `./sororitas`. Single data entry point.
