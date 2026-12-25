@@ -16,7 +16,7 @@ import PrimarchsScreen from '@/screens/PrimarchsScreen'
 import AdeptusMechanicusScreen from '@/screens/AdeptusMechanicusScreen'
 import type { Tab as MechTab } from '@/screens/mechTabs'
 import AdeptaSororitasScreen from '@/screens/AdeptaSororitasScreen'
-import { sororitasEntries } from '@/lib/datasets'
+import { sororitasEntries } from '@/data/sororitasEntries'
 import { allegianceClass, formatFileId } from '@/lib/lexicon'
 
 const NAV_KEY      = 'astropath.nav'
@@ -219,7 +219,7 @@ export default function App() {
                 go('forge', id)
               } else {
                 const entry = Object.values(DATA.mechCategories).flat().find(e => e.id === id)
-                if (entry) setMechTab(entry.category as MechTab)
+                if (entry) setMechTab(entry.category)
                 go('mech-entry', id)
               }
             }}

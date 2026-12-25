@@ -1,9 +1,9 @@
-import type { Entry } from '@/lib/datasets'
+import type { SororitasEntry } from '@/data/sororitasEntries'
 import { formatFileId } from '@/lib/lexicon'
 import { createArchiveView } from '@/components/shared/createArchiveView'
 
 interface Props {
-  entry: Entry
+  entry: SororitasEntry
   onBack: () => void
   backLabel?: string
   footerBackLabel?: string

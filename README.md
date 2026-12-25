@@ -45,7 +45,8 @@ src/
   components/       Reusable UI (Chrome, Lexicon, Tweaks, ...)
   screens/          Top-level views per faction
   data/             Types + aggregated dataset
-  lib/              Helpers (datasets, lexicon formatting)
+  hooks/            Lore loading and cache
+  lib/              Helpers (lore parser, lexicon formatting)
   App.tsx           View dispatcher (switch over Nav.view)
   main.tsx
 ```

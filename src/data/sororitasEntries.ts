@@ -1,3 +1,4 @@
+import { inIndexOrder } from './inIndexOrder'
 import sororitasIndex from '../assets/sororitas/index.json'
 
 type RawEntry = {
@@ -13,7 +14,7 @@ type RawEntry = {
   category?: string | null
 }
 
-export type Entry = RawEntry & {
+export type SororitasEntry = RawEntry & {
   badge: string
   subtitle: string
   portrait: string | null
@@ -45,16 +46,8 @@ function initials(title: string): string {
   return (words[0][0] + (words[1]?.[0] ?? '')).toUpperCase()
 }
 
-const byId = new Map<string, RawEntry>()
-for (const [path, mod] of Object.entries(sororitasModules)) {
-  if (path.endsWith('/index.json')) continue
-  byId.set(mod.id, mod)
-}
-
 /** Every Sororitas record, in index order: orders, saints, ranks and sisterhoods. */
-export const sororitasEntries: Entry[] = sororitasIndex.order
-  .map((id) => byId.get(id))
-  .filter((e): e is RawEntry => Boolean(e))
+export const sororitasEntries: SororitasEntry[] = inIndexOrder(sororitasModules, sororitasIndex.order)
   .map((e) => ({
     ...e,
     badge: initials(e.title),

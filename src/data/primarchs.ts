@@ -1,5 +1,6 @@
 import type { Allegiance } from './types/Allegiance'
 import type { Primarch } from './types'
+import { inIndexOrder } from './inIndexOrder'
 import primarchsIndex from '../assets/primarchs/index.json'
 
 type RawPrimarch = {
@@ -37,12 +38,7 @@ for (const [path, url] of Object.entries(portraitModules)) {
   if (m) portraitById.set(m[1], url)
 }
 
-const byId = new Map<string, RawPrimarch>()
-for (const mod of Object.values(dataModules)) byId.set(mod.id, mod)
-
-const primarchs: Primarch[] = primarchsIndex.order
-  .map(id => byId.get(id))
-  .filter((m): m is RawPrimarch => Boolean(m))
+const primarchs: Primarch[] = inIndexOrder(dataModules, primarchsIndex.order)
   .map(m => ({
     id:         m.id,
     num:        m.num,

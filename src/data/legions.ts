@@ -1,5 +1,6 @@
 import type { Allegiance } from './types/Allegiance'
 import type { Legion } from './types'
+import { inIndexOrder } from './inIndexOrder'
 import spaceMarinesIndex from '../assets/space-marines/index.json'
 
 type RawLegion = {
@@ -27,21 +28,17 @@ const modules = import.meta.glob<RawLegion>(
   { eager: true, import: 'default' },
 )
 
-const byId = new Map<string, RawLegion>()
-for (const [path, mod] of Object.entries(modules)) {
-  if (path.endsWith('/index.json')) continue
-  byId.set(mod.id, mod)
-}
+type LegionRecord = RawLegion & Required<Pick<RawLegion, 'primarchId' | 'lore'>>
 
-const legions: Legion[] = spaceMarinesIndex.order
-  .map(id => byId.get(id))
-  .filter((m): m is RawLegion => Boolean(m) && Boolean(m!.primarchId) && Boolean(m!.lore))
+// Successor chapters have no primarch of their own, so no Legion file.
+const legions: Legion[] = inIndexOrder(modules, spaceMarinesIndex.order)
+  .filter((m): m is LegionRecord => Boolean(m.primarchId && m.lore))
   .map(m => ({
     id:         m.id,
     num:        m.legionNumber ?? '—',
     name:       m.name ?? m.title,
     motto:      m.motto ?? m.battleCry ?? '',
-    primarchId: m.primarchId!,
+    primarchId: m.primarchId,
     primarch:   m.primarch ?? '',
     homeworld:  m.homeworld,
     allegiance: m.allegiance,
@@ -50,7 +47,7 @@ const legions: Legion[] = spaceMarinesIndex.order
     strength:   m.strength ?? '',
     ...(m.source ? { source: m.source } : {}),
     ...(m.image  ? { image:  m.image  } : {}),
-    lore:       m.lore!,
+    lore:       m.lore,
   }))
 
 export default legions

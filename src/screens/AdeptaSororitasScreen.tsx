@@ -1,6 +1,6 @@
 import { Fragment } from 'react'
 import type { CSSProperties } from 'react'
-import type { Entry } from '@/lib/datasets'
+import type { SororitasEntry } from '@/data/sororitasEntries'
 import StainedGlass from '@/components/adeptaSororitas/StainedGlass'
 import {
   CATEGORY_ORDER,
@@ -11,12 +11,12 @@ import {
 } from '@/components/adeptaSororitas/SororitasArchive.config'
 
 interface Props {
-  entries: Entry[]
+  entries: SororitasEntry[]
   onOpen: (id: string) => void
 }
 
-function groupEntries(entries: Entry[]) {
-  const grouped = new Map<string, Entry[]>()
+function groupEntries(entries: SororitasEntry[]) {
+  const grouped = new Map<string, SororitasEntry[]>()
 
   for (const entry of entries) {
     const category = entry.category ?? 'related'
