@@ -7,11 +7,12 @@ import Tweaks from '@/components/shared/Tweaks'
 import Lexicon from '@/components/shared/Lexicon'
 import LegionView from '@/components/primarchs/LegionView'
 import LoreView from '@/components/primarchs/LoreView'
+import CogEmblem from '@/components/mechanicus/CogEmblem'
 import MechLoreView from '@/components/mechanicus/MechLoreView'
 import SororitasRecordView from '@/components/adeptaSororitas/SororitasRecordView'
 import StainedGlass from '@/components/adeptaSororitas/StainedGlass'
 import PrimarchsScreen from '@/screens/PrimarchsScreen'
-import AdeptusMechanicusScreen, { MechanicalCog } from '@/screens/AdeptusMechanicusScreen'
+import AdeptusMechanicusScreen from '@/screens/AdeptusMechanicusScreen'
 import type { Tab as MechTab } from '@/screens/mechTabs'
 import AdeptaSororitasScreen from '@/screens/AdeptaSororitasScreen'
 import { sororitasEntries } from '@/lib/datasets'
@@ -21,14 +22,8 @@ const NAV_KEY      = 'astropath.nav'
 const THEME_KEY    = 'astropath.theme'
 const MECH_TAB_KEY = 'astropath.mechTab'
 
-const MECH_PORTRAIT = (
-  <svg viewBox="-180 -180 360 360" width="100%" height="100%">
-    <MechanicalCog teeth={24} outer={170} inner={148} />
-  </svg>
-)
-
 function mechPortraitFor(image?: string) {
-  return image ? <img src={image} alt="" decoding="async" /> : MECH_PORTRAIT
+  return image ? <img src={image} alt="" decoding="async" /> : <CogEmblem />
 }
 
 type MechStringField = 'founded' | 'tier' | 'period' | 'homeworld' | 'allegiance' | 'aspect' | 'worship' | 'dogma' | 'colors' | 'strength' | 'specialty' | 'status'
