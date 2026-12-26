@@ -108,7 +108,7 @@ export default function PrimarchsScreen({ primarchs: allPrimarchs, onOpen }: Pro
         </div>
 
         <div className="galaxy-hint">
-          Hover a node · click to focus · open lexicon
+          Hover a node · click to open the lexicon
         </div>
       </div>
     </div>
