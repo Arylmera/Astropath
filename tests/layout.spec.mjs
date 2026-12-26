@@ -105,6 +105,16 @@ for (const [width, height] of [...LAPTOPS, [1024, 600], [1920, 1080]]) {
   })
 }
 
+test('the stored theme is on before the app starts', async ({ page, open }) => {
+  await open('galaxy', null, { theme: 'archive' })
+  const background = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor)
+  const expected = await background()
+  await page.route('**/*.js', route => route.abort())
+  await page.reload()
+  await expect(page.locator('#root')).toBeEmpty()
+  expect(await background()).toBe(expected)
+})
+
 test.describe('Mechanicus diagram', () => {
   test('shows every name and sublabel in full', async ({ page, open }) => {
     for (const mechTab of TABS) {
