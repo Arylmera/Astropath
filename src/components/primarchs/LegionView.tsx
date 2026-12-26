@@ -1,18 +1,20 @@
 import type { Legion, Primarch } from '@/data/types'
 import { activatable } from '@/lib/activatable'
-import { allegianceClass } from '@/lib/lexicon'
+import { allegianceClass, withoutArticle } from '@/lib/lexicon'
 import BackButton from '@/components/shared/BackButton'
 import LoreList from '@/components/shared/LoreList'
+import RecordLink from '@/components/shared/RecordLink'
 import RemoteImage from '@/components/shared/RemoteImage'
 
 interface Props {
   legion: Legion
   primarch: Primarch | null
   onOpenPrimarch: (id: string) => void
+  onOpenRecord: () => void
   onBack: () => void
 }
 
-export default function LegionView({ legion, primarch, onOpenPrimarch, onBack }: Props) {
+export default function LegionView({ legion, primarch, onOpenPrimarch, onOpenRecord, onBack }: Props) {
   const loyalClass = allegianceClass(legion.allegiance)
   const backdrop = { alt: '', 'aria-hidden': true, loading: 'lazy', decoding: 'async' } as const
   const primarchImage = primarch && <img {...backdrop} src={primarch.portrait} />
@@ -43,7 +45,14 @@ export default function LegionView({ legion, primarch, onOpenPrimarch, onBack }:
           </header>
 
           <div className="legion-body">
-            <LoreList lore={legion.lore} className="legion-lore" />
+            <div>
+              <LoreList lore={legion.lore} className="legion-lore" />
+              <RecordLink
+                kicker={`Full Archive Record · Legion · ${legion.num}`}
+                name={`Read the complete file on the ${withoutArticle(legion.name)}`}
+                onOpen={onOpenRecord}
+              />
+            </div>
 
             <aside className="legion-side">
               {primarch && (

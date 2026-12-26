@@ -3,6 +3,7 @@ import { VIEWS, type Nav, type Theme, type View } from '@/data/types'
 import DATA from '@/data/astropath'
 import Chrome from '@/components/shared/Chrome'
 import Tweaks from '@/components/shared/Tweaks'
+import LegionLoreView from '@/components/primarchs/LegionLoreView'
 import LegionView from '@/components/primarchs/LegionView'
 import LoreView from '@/components/primarchs/LoreView'
 import PrimarchLexicon from '@/components/primarchs/PrimarchLexicon'
@@ -88,7 +89,7 @@ export default function App() {
 
   const currentLabel: string | null = (() => {
     if (nav.view === 'primarch' || nav.view === 'lore') return primarch?.name ?? null
-    if (nav.view === 'legion')  return legion?.name ?? null
+    if (nav.view === 'legion' || nav.view === 'legion-lore') return legion?.name ?? null
     if (nav.view === 'forge' || nav.view === 'forge-lore') return forge?.name ?? null
     if (nav.view === 'mech-entry' || nav.view === 'mech-lore') return mechEntry?.title ?? null
     if (nav.view === 'order' || nav.view === 'order-lore') return order?.name ?? sororitasEntry?.title ?? null
@@ -127,9 +128,14 @@ export default function App() {
             legion={legion}
             primarch={findById(DATA.primarchs, legion.primarchId)}
             onOpenPrimarch={id => go('primarch', id)}
+            onOpenRecord={() => go('legion-lore', legion.id)}
             onBack={() => go('galaxy')}
           />
         )
+
+      case 'legion-lore':
+        if (!legion) return NOT_FOUND
+        return <LegionLoreView legion={legion} onBack={() => go('legion', legion.id)} />
 
       case 'mechanicus':
         return (

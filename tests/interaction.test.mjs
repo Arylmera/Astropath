@@ -67,6 +67,8 @@ describe('navigation', () => {
     [['order', 'overview'], '← Back to archive', 'sororitas', null],
     [['order', order.id], '← Orders Militant', 'sororitas', null],
     [['order', order.id], /^Full Archive Record/, 'order-lore', order.id],
+    [['legion', 'ultramarines'], /^Full Archive Record/, 'legion-lore', 'ultramarines'],
+    [['legion-lore', 'ultramarines'], /^← (?!Return)/, 'legion', 'ultramarines'],
     [['order-lore', order.id], /^← (?!Return)/, 'order', order.id],
     [['lore', 'horus'], 'Astropath home', 'galaxy', null],
     [['galaxy'], 'Adeptus Mechanicus', 'mechanicus', null],

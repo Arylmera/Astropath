@@ -40,14 +40,14 @@ describe('start of the app', () => {
   })
 
   it('says so when a stored record does not exist', () => {
-    for (const view of ['primarch', 'lore', 'legion', 'forge', 'forge-lore', 'mech-entry', 'mech-lore', 'order', 'order-lore']) {
+    for (const view of ['primarch', 'lore', 'legion', 'legion-lore', 'forge', 'forge-lore', 'mech-entry', 'mech-lore', 'order', 'order-lore']) {
       for (const id of ['no-such-record', null]) assert.match(textOf(renderNav(view, id)), /Not found\./, view)
     }
   })
 
   it('marks the archive of the current view in the header', () => {
     const expected = {
-      Primarchs: [['galaxy'], ['primarch', 'horus'], ['lore', 'horus'], ['legion', 'ultramarines']],
+      Primarchs: [['galaxy'], ['primarch', 'horus'], ['lore', 'horus'], ['legion', 'ultramarines'], ['legion-lore', 'ultramarines']],
       'Adeptus Mechanicus': [['mechanicus'], ['forge', 'mars'], ['forge-lore', 'mars'], ['mech-entry', 'titan'], ['mech-lore', 'titan']],
       'Adepta Sororitas': [['sororitas'], ['order', 'celestine'], ['order-lore', 'celestine']],
     }
@@ -85,6 +85,17 @@ describe('primarch archive', () => {
       assert.equal(heading(html), p.name)
       assert.equal(manifest(html).Allegiance, p.allegiance)
       assert.equal(manifest(html).Passages, '—')
+      assert.match(html, /Retrieving archive record/)
+    }
+  })
+
+  it('shows the archive record of every legion while its lore loads', () => {
+    for (const legion of chapters.filter((c) => c.primarchId && c.lore)) {
+      const html = renderNav('legion-lore', legion.id)
+      assert.equal(heading(html), legion.name ?? legion.title)
+      assert.equal(crumb(html), legion.name ?? legion.title)
+      assert.equal(manifest(html).Homeworld, squash(legion.homeworld))
+      assert.equal(manifest(html).Allegiance, legion.allegiance)
       assert.match(html, /Retrieving archive record/)
     }
   })
