@@ -115,6 +115,17 @@ test('the stored theme is on before the app starts', async ({ page, open }) => {
   expect(await background()).toBe(expected)
 })
 
+test('a short window leaves half its height to the text of a record', async ({ page, open }) => {
+  for (const [width, height] of [[1280, 600], [1366, 650], [1366, 768]]) {
+    await page.setViewportSize({ width, height })
+    for (const [view, id] of [['lore', 'horus'], ['forge-lore', 'mars'], ['mech-lore', 'standard-template-construct'], ['legion-lore', 'ultramarines']]) {
+      await open(view, id)
+      const text = await page.locator('.lore-article').boundingBox()
+      expect(text.height, `${view} at ${width}x${height}`).toBeGreaterThanOrEqual(height / 2)
+    }
+  }
+})
+
 test.describe('Mechanicus diagram', () => {
   test('shows every name and sublabel in full', async ({ page, open }) => {
     for (const mechTab of TABS) {
