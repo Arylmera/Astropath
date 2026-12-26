@@ -47,7 +47,7 @@ const WIKI_LINE = /^(?:\[\[)?(?:[Cc]ategory:\S|(?:[a-z]{2}|ES):\S)/
 const GALLERY_LINE = /^\s*(?:(?:File|Image):[^|]*|[^|]*\.(?:jpe?g|png|gif|webp|svg)\s*)(?:\||$)/i
 
 /** The rest of a cut image caption, or a note of the wiki editors. The text can start on the very next line. */
-const NOT_LORE = /^\s*(?:,|Note:)\s/i
+const NOT_LORE = /^(?:,|Note:)\s/i
 
 /** Splits a record at its `## ` headings; `title` is null for the text before the first one. */
 export function parseLoreMarkdown(md: string): LoreSection[] {
@@ -116,7 +116,8 @@ export function parseLoreMarkdown(md: string): LoreSection[] {
       list.items[list.items.length - 1] += ` ${line}`
     } else {
       flushList()
-      if (buf.length || !NOT_LORE.test(line)) buf.push(line)
+      const text = cleanLoreLine(line)
+      if (buf.length || (text && !NOT_LORE.test(text))) buf.push(line)
     }
     afterBlank = line === ''
   }

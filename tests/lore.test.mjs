@@ -77,6 +77,7 @@ describe('parseLoreMarkdown', () => {
   it('drops a cut caption or a note without the text under it', () => {
     assert.deepEqual(paragraphs(', a cut caption\nThe text\ngoes on.'), ['The text goes on.'])
     assert.deepEqual(paragraphs('Note: once canon.\n, a cut caption\nThe text.'), ['The text.'])
+    assert.deepEqual(paragraphs('{{Stub}}\n, a cut caption\n\n<b>Note:</b> see talk.\nThe text.'), ['The text.'])
     assert.deepEqual(paragraphs('The text\n, of course, goes on.'), ['The text , of course, goes on.'])
   })
 
@@ -86,9 +87,10 @@ describe('parseLoreMarkdown', () => {
       .replace(/\[https?:\S+ ([^\]]+)\]/g, '$1')
       .replace(/\[\[(?:[^\]|]+\|)?([^\]]+)\]\]/g, '$1')
       .replace(/<[^>]+>|\{\{[^}]*\}\}/g, ''))
-    // What the parser leaves out on purpose: editor notes, cut captions, wiki links, a heading over
-    // nothing but videos, and the name of an image.
-    const left = /^(?:Note:|, |## Videos$|(?:\[\[)?category:\S|[a-z]{2}:\S)/i
+    // What the parser leaves out on purpose: an editor note or a cut caption at the start of a
+    // paragraph, wiki links, a heading over nothing but videos, and the name of an image.
+    const note = /^(?:Note:|, )/i
+    const wiki = /^(?:## Videos$|(?:\[\[)?category:\S|[a-z]{2}:\S)/i
     const image = /^\s*(?:(?:File|Image):[^|]*|[^|]*\.(?:jpe?g|png|gif|webp|svg)\s*)(?:\||$)/i
     const hidden = []
     let lines = 0
@@ -100,8 +102,10 @@ describe('parseLoreMarkdown', () => {
           .flatMap(({ title, paragraphs }) => [title ?? '', ...paragraphs.flatMap((block) => block.numbered ?? block)])
           .join(' '))
         let end = 0
+        let atStart = true
         source.split(/\r?\n/).forEach((line, i) => {
-          if (left.test(line)) return
+          if (wiki.test(line) || (atStart && note.test(line))) return
+          atStart = line === '' || line.startsWith('## ')
           lines++
           const text = visible(line.replace(image, ''))
           const start = shown.indexOf(text, end)
