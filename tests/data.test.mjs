@@ -4,7 +4,29 @@ import DATA from '@/data/astropath'
 import { loadLore } from '@/lib/lore'
 import { ids, readArchive, readAsset } from './helpers/archive.mjs'
 
+// The fields a page cannot do without. A fetch script fills only a part of them.
+const REQUIRED = {
+  primarchs: () => ['num', 'roman', 'name', 'epithet', 'legion', 'homeworld', 'allegiance', 'status', 'lore'],
+  'space-marines': (record) => record.primarchId
+    ? ['legionNumber', 'title', 'homeworld', 'allegiance', 'founding', 'colors', 'lore']
+    : ['title'],
+  admech: (record) => record.category === 'Forge World'
+    ? ['title', 'epithet', 'segmentum', 'titanLegion', 'fabricator', 'dogma', 'colors', 'primacy', 'lore']
+    : ['category', 'title', 'epithet', 'lore'],
+  sororitas: (record) => record.category === 'order-militant'
+    ? ['title', 'page', 'name', 'matriarch', 'epithet', 'convent', 'founded', 'parish', 'dogma', 'colors', 'icon', 'glass', 'lore']
+    : ['title', 'page'],
+}
+
 describe('archive data', () => {
+  it.each(Object.keys(REQUIRED))('has every field that the pages of %s need', (archive) => {
+    const gaps = readArchive(archive).flatMap((record) => {
+      const missing = REQUIRED[archive](record).filter((field) => !record[field]?.length)
+      return missing.length ? [`${archive}/${record.id} lacks: ${missing.join(', ')}`] : []
+    })
+    assert.deepEqual(gaps, [], `Fill these fields by hand:\n${gaps.join('\n')}`)
+  })
+
   it('lists every primarch in index order, each with a portrait', () => {
     assert.deepEqual(ids(DATA.primarchs), ids(readArchive('primarchs')))
     assert.deepEqual(DATA.primarchs.filter((p) => !p.portrait), [])

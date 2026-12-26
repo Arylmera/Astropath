@@ -59,7 +59,8 @@ Views are dispatched from `App.tsx` via a `Nav = { view, id }` state object; arc
 1. Drop a JSON entry and matching MD file into `src/assets/<faction>/`.
 2. Register it in that faction's `index.json`.
 3. For Adepta Sororitas, also add the glass case in `components/adeptaSororitas/StainedGlass.tsx`.
-4. If a fetch/lookup fails while gathering data, log the gap in `TODO.md`.
+4. Fill the fields that its page needs. A fetch script writes only a part of them, and the page breaks without the others; `npm test` names each missing one.
+5. If a fetch/lookup fails while gathering data, log the gap in `TODO.md`.
 
 `node scripts/fetch-<faction>.mjs [--refresh] [assets folder]` fetches the records that are missing from an archive. `--refresh` also replaces the existing `.md` files with the wiki text, so edits made by hand in them are lost; the JSON fields on file always stay. Name a copy of `src/assets` to try it first.
 
