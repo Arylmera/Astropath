@@ -12,7 +12,29 @@ env:
   IMAGE_NAME: ${{ github.repository }}
 
 jobs:
+  check:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run build
+      - run: npm test
+      # In the Google Chrome of the runner image.
+      - run: npm run test:layout
+
   build-and-push:
+    # Nothing is published unless every check passes.
+    needs: check
     runs-on: ubuntu-latest
     permissions:
       contents: read
