@@ -2,7 +2,8 @@ export type DatasetKey = 'primarchs' | 'space-marines' | 'admech' | 'sororitas'
 
 export interface LoreSection {
   title: string | null
-  paragraphs: string[]
+  /** In reading order: a text is a paragraph, an array is a list. */
+  paragraphs: (string | string[])[]
 }
 
 // Lore is fetched as an asset rather than imported: `?raw` would inline ~11 MB
@@ -39,40 +40,48 @@ function cleanLoreLine(s: string): string {
     .trim()
 }
 
+/** A category or a link to the same page in another language: it is about the wiki page, not about its subject. */
+const WIKI_LINE = /^(?:\[\[)?(?:Category:\S|[a-z]{2}:\S)/
+
 /** Splits a record at its `## ` headings; `title` is null for the text before the first one. */
 export function parseLoreMarkdown(md: string): LoreSection[] {
-  const lines = md.split(/\r?\n/)
   const sections: LoreSection[] = []
   let current: LoreSection = { title: null, paragraphs: [] }
   let buf: string[] = []
+  let list: string[] = []
 
   const flushPara = () => {
-    const joined = buf.join(' ').trim()
+    const paragraph = cleanLoreLine(buf.join(' '))
     buf = []
-    if (!joined) return
-    const cleaned = cleanLoreLine(joined)
-    if (!cleaned) return
-    if (/^,\s/.test(cleaned)) return
-    if (/^Note:\s/i.test(cleaned)) return
-    current.paragraphs.push(cleaned)
+    if (paragraph && !/^,\s|^Note:\s/i.test(paragraph)) current.paragraphs.push(paragraph)
+  }
+
+  const flushBlock = () => {
+    flushPara()
+    if (list.length) current.paragraphs.push(list)
+    list = []
   }
 
   const flushSection = () => {
-    flushPara()
-    if (current.title !== null || current.paragraphs.length) {
-      sections.push(current)
-    }
+    flushBlock()
+    if (current.title !== null || current.paragraphs.length) sections.push(current)
     current = { title: null, paragraphs: [] }
   }
 
-  for (const raw of lines) {
+  for (const raw of md.split(/\r?\n/)) {
     const line = raw.trimEnd()
+    if (WIKI_LINE.test(line)) continue
     if (/^##\s+/.test(line)) {
       flushSection()
       current.title = line.replace(/^##\s+/, '').trim()
-    } else if (line === '') {
+    } else if (/^\s*\*/.test(line)) {
       flushPara()
+      const item = cleanLoreLine(line.replace(/^\s*\*+/, ''))
+      if (item) list.push(item)
+    } else if (line === '') {
+      flushBlock()
     } else {
+      if (list.length) flushBlock()
       buf.push(line)
     }
   }

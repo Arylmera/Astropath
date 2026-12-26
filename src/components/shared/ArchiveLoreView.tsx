@@ -40,7 +40,9 @@ function LoreArticle({ doc }: { doc: LoreDocument }) {
               <span className="lore-doc-h-txt">{s.title}</span>
             </h3>
           )}
-          {s.paragraphs.map((p, j) => <p key={j}>{p}</p>)}
+          {s.paragraphs.map((p, j) => Array.isArray(p)
+            ? <ul key={j}>{p.map((item, k) => <li key={k}>{item}</li>)}</ul>
+            : <p key={j}>{p}</p>)}
         </section>
       ))}
     </div>

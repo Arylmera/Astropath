@@ -31,17 +31,28 @@ describe('parseLoreMarkdown', () => {
     )
   })
 
+  it('makes a list of the lines that start with an asterisk', () => {
+    assert.deepEqual(paragraphs('Wars:\n*The [[First]] one\n** A battle\n *The second\nThen peace.\n\n*Alone'), [
+      'Wars:', ['The First one', 'A battle', 'The second'], 'Then peace.', ['Alone'],
+    ])
+  })
+
+  it('drops the wiki categories and the links to other languages', () => {
+    assert.deepEqual(paragraphs('The end.\nes:Horus\nCategory:H\n[[Category:Black Legion]]\n\nCategory:Primarchs'), ['The end.'])
+    assert.deepEqual(paragraphs('Category: a word of the text.\n\nHe said: go.'), ['Category: a word of the text.', 'He said: go.'])
+  })
+
   it('drops what is not lore: editor notes, cut captions and lines of markup only', () => {
     assert.deepEqual(paragraphs('Note: see talk page.\n\n, a cut caption\n\n{{Stub}}\n\nKept.'), ['Kept.'])
   })
 
   it('finds text and no leftover wiki link in every record the app can open', () => {
-    for (const archive of ['primarchs', 'admech', 'sororitas']) {
+    for (const archive of ['primarchs', 'admech', 'sororitas', 'space-marines']) {
       for (const id of ids(readArchive(archive))) {
         const path = archive === 'primarchs' ? `${archive}/${id}/lore.md` : `${archive}/${id}.md`
-        const text = paragraphs(readAsset(path)).join('\n')
+        const text = paragraphs(readAsset(path)).flat().join('\n')
         assert.ok(text.length > 0, path)
-        assert.doesNotMatch(text, /\[\[|\]\]|<\/?\w+>/, path)
+        assert.doesNotMatch(text, /\[\[|\]\]|<\/?\w+>|^\*|^Category:\S|^es:/m, path)
       }
     }
   })

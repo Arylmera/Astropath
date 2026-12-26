@@ -187,7 +187,7 @@ describe('lore records', () => {
     assert.deepEqual(lines('.lore-toc-name'), titles)
     assert.deepEqual(lines('.lore-doc-h-txt'), titles)
     assert.equal(manifest('Sections'), String(titles.length))
-    assert.equal(manifest('Passages'), String(lines('.lore-doc p').length))
+    assert.equal(manifest('Passages'), String(lines('.lore-doc p, .lore-doc ul').length))
   })
 
   it.each([[true, 0], [false, -1]])('has a tab stop on the text when it has its own scroll bar (wide screen: %s)', async (wide, tabIndex) => {
