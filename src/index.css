@@ -213,7 +213,7 @@ a { color: inherit; text-decoration: none; }
 /* ====== Galaxy map ====== */
 .galaxy {
   position: relative; min-height: calc(100vh - 130px);
-  display: grid; grid-template-columns: 1fr; gap: 0;
+  display: grid; grid-template-columns: 1fr; grid-template-rows: auto 1fr; gap: 0;
 }
 .galaxy-header {
   padding: 40px 48px 24px;
