@@ -189,7 +189,7 @@ export default function ArchiveLoreView({
             </footer>
             <div className="lore-article-back">
               <button className="back-btn" onClick={onBack}>
-                ← Return to {footerBackLabel ?? title} lexicon
+                ← Return to {footerBackLabel ?? `${title} lexicon`}
               </button>
             </div>
           </article>

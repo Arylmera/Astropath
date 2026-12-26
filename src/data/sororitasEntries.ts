@@ -1,4 +1,5 @@
 import { inIndexOrder } from './inIndexOrder'
+import { initials } from '@/lib/lexicon'
 import sororitasIndex from '../assets/sororitas/index.json'
 
 type RawEntry = {
@@ -36,15 +37,6 @@ const portraitById = new Map<string, string>(
     return m ? [[m[1], url] as const] : []
   }),
 )
-
-function initials(title: string): string {
-  const words = title
-    .replace(/^(The|Saint|Order of|Sisters of the|Sisters of|Adeptus|Adepta)\s+/i, '')
-    .split(/\s+/)
-    .filter(Boolean)
-  if (!words.length) return '—'
-  return (words[0][0] + (words[1]?.[0] ?? '')).toUpperCase()
-}
 
 /** Every Sororitas record, in index order: orders, saints, ranks and sisterhoods. */
 export const sororitasEntries: SororitasEntry[] = inIndexOrder(sororitasModules, sororitasIndex.order)

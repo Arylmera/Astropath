@@ -34,7 +34,7 @@ export default function LoreView({ primarch, onBack }: Props) {
       ]}
       image={primarch.portrait}
       onBack={onBack}
-      footerBackLabel={withoutArticle(primarch.name)}
+      footerBackLabel={`${withoutArticle(primarch.name)} lexicon`}
     />
   )
 }

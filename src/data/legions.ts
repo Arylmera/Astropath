@@ -1,5 +1,5 @@
 import type { Allegiance } from './types/Allegiance'
-import type { Legion } from './types'
+import type { Chapter, Legion } from './types'
 import { inIndexOrder } from './inIndexOrder'
 import spaceMarinesIndex from '../assets/space-marines/index.json'
 
@@ -30,8 +30,9 @@ const modules = import.meta.glob<RawLegion>(
 
 type LegionRecord = RawLegion & Required<Pick<RawLegion, 'primarchId' | 'lore'>>
 
-// Successor chapters have no primarch of their own, so no Legion file.
-const legions: Legion[] = inIndexOrder(modules, spaceMarinesIndex.order)
+const records = inIndexOrder(modules, spaceMarinesIndex.order)
+
+const legions: Legion[] = records
   .filter((m): m is LegionRecord => Boolean(m.primarchId && m.lore))
   .map(m => ({
     id:         m.id,
@@ -48,6 +49,19 @@ const legions: Legion[] = inIndexOrder(modules, spaceMarinesIndex.order)
     ...(m.source ? { source: m.source } : {}),
     ...(m.image  ? { image:  m.image  } : {}),
     lore:       m.lore,
+  }))
+
+// The later chapters have no primarch of their own, so no Legion file.
+export const chapters: Chapter[] = records
+  .filter(m => !m.primarchId)
+  .map(m => ({
+    id:         m.id,
+    name:       m.name ?? m.title,
+    // The source writes an unknown battle cry in French.
+    battleCry:  m.battleCry === 'Inconnu' ? '' : m.battleCry ?? '',
+    primarch:   m.primarch ?? 'Unknown',
+    founding:   m.founding,
+    allegiance: m.allegiance,
   }))
 
 export default legions

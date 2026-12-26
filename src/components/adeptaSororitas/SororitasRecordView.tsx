@@ -13,7 +13,7 @@ export default function SororitasRecordView({
   entry,
   onBack,
   backLabel = 'Back to archive',
-  footerBackLabel = 'Sororitas archive',
+  footerBackLabel = 'Sororitas archive lexicon',
 }: Props) {
   return (
     <ArchiveLoreView

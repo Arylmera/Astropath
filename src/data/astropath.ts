@@ -1,9 +1,9 @@
 import type { AstropathData } from './types'
 import primarchs from './primarchs'
-import legions from './legions'
+import legions, { chapters } from './legions'
 import mechanicus, { mechCategories } from './mechanicus'
 import sororitas from './sororitas'
 
-const DATA: AstropathData = { primarchs, legions, mechanicus, mechCategories, sororitas }
+const DATA: AstropathData = { primarchs, legions, chapters, mechanicus, mechCategories, sororitas }
 
 export default DATA

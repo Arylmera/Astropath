@@ -40,14 +40,14 @@ describe('start of the app', () => {
   })
 
   it('says so when a stored record does not exist', () => {
-    for (const view of ['primarch', 'lore', 'legion', 'legion-lore', 'forge', 'forge-lore', 'mech-entry', 'mech-lore', 'order', 'order-lore']) {
+    for (const view of ['primarch', 'lore', 'legion', 'legion-lore', 'chapter-lore', 'forge', 'forge-lore', 'mech-entry', 'mech-lore', 'order', 'order-lore']) {
       for (const id of ['no-such-record', null]) assert.match(textOf(renderNav(view, id)), /Not found\./, view)
     }
   })
 
   it('marks the archive of the current view in the header', () => {
     const expected = {
-      Primarchs: [['galaxy'], ['primarch', 'horus'], ['lore', 'horus'], ['legion', 'ultramarines'], ['legion-lore', 'ultramarines']],
+      Primarchs: [['galaxy'], ['primarch', 'horus'], ['lore', 'horus'], ['legion', 'ultramarines'], ['legion-lore', 'ultramarines'], ['chapter-lore', 'grey-knights']],
       'Adeptus Mechanicus': [['mechanicus'], ['forge', 'mars'], ['forge-lore', 'mars'], ['mech-entry', 'titan'], ['mech-lore', 'titan']],
       'Adepta Sororitas': [['sororitas'], ['order', 'celestine'], ['order-lore', 'celestine']],
     }
@@ -96,6 +96,22 @@ describe('primarch archive', () => {
       assert.equal(crumb(html), legion.name ?? legion.title)
       assert.equal(manifest(html).Homeworld, squash(legion.homeworld))
       assert.equal(manifest(html).Allegiance, legion.allegiance)
+      assert.match(html, /Retrieving archive record/)
+    }
+  })
+
+  it('lists every chapter without a legion under the map, and shows its archive record', () => {
+    const others = chapters.filter((c) => !c.primarchId)
+    assert.equal(others.length, 8)
+    const map = renderNav('galaxy')
+    assert.deepEqual([...map.matchAll(/<span class="chapter-name">(.*?)<\/span>/g)].map((m) => textOf(m[1])), others.map((c) => c.title))
+    for (const chapter of others) {
+      const html = renderNav('chapter-lore', chapter.id)
+      assert.equal(heading(html), chapter.title)
+      assert.equal(crumb(html), chapter.title)
+      assert.equal(manifest(html).Founding, chapter.founding)
+      assert.equal(manifest(html).Primarch, chapter.primarch)
+      assert.doesNotMatch(textOf(html), /Inconnu/)
       assert.match(html, /Retrieving archive record/)
     }
   })

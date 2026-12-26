@@ -9,7 +9,7 @@ const REQUIRED = {
   primarchs: () => ['num', 'roman', 'name', 'epithet', 'legion', 'homeworld', 'allegiance', 'status', 'lore'],
   'space-marines': (record) => record.primarchId
     ? ['legionNumber', 'title', 'homeworld', 'allegiance', 'founding', 'colors', 'lore']
-    : ['title'],
+    : ['title', 'founding', 'primarch', 'allegiance'],
   admech: (record) => record.category === 'Forge World'
     ? ['title', 'epithet', 'segmentum', 'titanLegion', 'fabricator', 'dogma', 'colors', 'primacy', 'lore']
     : ['category', 'title', 'epithet', 'lore'],
@@ -37,6 +37,10 @@ describe('archive data', () => {
     const legions = onDisk.filter((c) => c.primarchId && c.lore)
     assert.ok(legions.length > 0 && legions.length < onDisk.length)
     assert.deepEqual(ids(DATA.legions), ids(legions))
+  })
+
+  it('lists the other chapters apart', () => {
+    assert.deepEqual(ids(DATA.chapters), ids(readArchive('space-marines').filter((c) => !c.primarchId)))
   })
 
   it('links every legion to a primarch, and every primarch legion to a legion', () => {

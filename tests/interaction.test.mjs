@@ -102,9 +102,12 @@ describe('navigation', () => {
     [['primarch', 'horus'], /^Full Archive Record/, 'lore', 'horus'],
     [['primarch', 'guilliman'], /^His Legion/, 'legion', 'ultramarines'],
     [['lore', 'horus'], '← Back to lexicon', 'primarch', 'horus'],
-    [['lore', 'horus'], /^← Return to/, 'primarch', 'horus'],
+    [['lore', 'horus'], '← Return to Horus Lupercal lexicon', 'primarch', 'horus'],
     [['legion', 'ultramarines'], '← Galaxy Map', 'galaxy', null],
     [['legion', 'ultramarines'], /^Roboute Guilliman/, 'primarch', 'guilliman'],
+    [['galaxy'], /^Black Templars/, 'chapter-lore', 'black-templars'],
+    [['chapter-lore', 'black-templars'], /^← Back/, 'galaxy', null],
+    [['chapter-lore', 'black-templars'], '← Return to the galaxy map', 'galaxy', null],
     [['mechanicus'], new RegExp(`^${forge.title}`, 'i'), 'forge', forge.id],
     [['mechanicus', null, { [MECH_TAB]: 'Theology' }], new RegExp(`^${theology.title}`, 'i'), 'mech-entry', theology.id],
     [['forge', forge.id], '← Forge Worlds', 'mechanicus', null],
@@ -192,7 +195,7 @@ describe('focus panels', () => {
   it('describes the primarch under the pointer and opens that one', () => {
     open()
     fireEvent.mouseEnter(button(/^Horus/))
-    assert.match(screen.getByRole('heading', { level: 2 }).textContent, /^Horus/)
+    assert.ok(screen.getByRole('heading', { level: 2, name: /^Horus/ }))
     fireEvent.mouseLeave(button(/^Horus/))
     fireEvent.click(button('Open Lexicon →'))
     assert.deepEqual(nav(), { view: 'primarch', id: 'horus' })

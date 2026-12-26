@@ -7,7 +7,7 @@ An interactive lexicon of the Warhammer 40,000 universe — Primarchs, Space Mar
 ## Features
 
 - **Galaxy Map** — browse the 20 Primarchs and the Emperor; each opens a full archive record.
-- **Legiones Astartes** — Legion files cross-linked with their Primarch, each with its full archive record.
+- **Legiones Astartes** — Legion files cross-linked with their Primarch, each with its full archive record. The later chapters are listed under the galaxy map.
 - **Adeptus Mechanicus** — Forge Worlds plus seven categories: Organisation, Theology, Rank, Character, Military, Technology and History.
 - **Adepta Sororitas** — Orders Militant rendered as stained-glass panels.
 - **Lore view** — long-form archive records per entry (JSON + Markdown pairs).

@@ -3,6 +3,7 @@ import { THEMES, VIEWS, type Nav, type Theme, type View } from '@/data/types'
 import DATA from '@/data/astropath'
 import Chrome from '@/components/shared/Chrome'
 import Tweaks from '@/components/shared/Tweaks'
+import ChapterLoreView from '@/components/primarchs/ChapterLoreView'
 import LegionLoreView from '@/components/primarchs/LegionLoreView'
 import LegionView from '@/components/primarchs/LegionView'
 import LoreView from '@/components/primarchs/LoreView'
@@ -93,6 +94,7 @@ export default function App() {
 
   const primarch       = findById(DATA.primarchs, nav.id)
   const legion         = findById(DATA.legions, nav.id)
+  const chapter        = findById(DATA.chapters, nav.id)
   const forge          = findById(DATA.mechanicus, nav.id)
   const mechEntry      = findById(MECH_ENTRIES, nav.id)
   const order          = findById(DATA.sororitas, nav.id)
@@ -101,6 +103,7 @@ export default function App() {
   const currentLabel: string | null = (() => {
     if (nav.view === 'primarch' || nav.view === 'lore') return primarch?.name ?? null
     if (nav.view === 'legion' || nav.view === 'legion-lore') return legion?.name ?? null
+    if (nav.view === 'chapter-lore') return chapter?.name ?? null
     if (nav.view === 'forge' || nav.view === 'forge-lore') return forge?.name ?? null
     if (nav.view === 'mech-entry' || nav.view === 'mech-lore') return mechEntry?.title ?? null
     if (nav.view === 'order' || nav.view === 'order-lore') return order?.name ?? sororitasEntry?.title ?? null
@@ -114,7 +117,14 @@ export default function App() {
   const renderView = () => {
     switch (nav.view) {
       case 'galaxy':
-        return <PrimarchsScreen primarchs={DATA.primarchs} onOpen={id => go('primarch', id)} />
+        return (
+          <PrimarchsScreen
+            primarchs={DATA.primarchs}
+            chapters={DATA.chapters}
+            onOpen={id => go('primarch', id)}
+            onOpenChapter={id => go('chapter-lore', id)}
+          />
+        )
 
       case 'primarch':
         if (!primarch) return NOT_FOUND
@@ -147,6 +157,10 @@ export default function App() {
       case 'legion-lore':
         if (!legion) return NOT_FOUND
         return <LegionLoreView legion={legion} onBack={() => go('legion', legion.id)} />
+
+      case 'chapter-lore':
+        if (!chapter) return NOT_FOUND
+        return <ChapterLoreView chapter={chapter} onBack={() => go('galaxy')} />
 
       case 'mechanicus':
         return (
@@ -210,7 +224,7 @@ export default function App() {
             entry={sororitasEntry}
             onBack={() => go(order ? 'order' : 'sororitas', order ? order.id : null)}
             backLabel={order ? `Back to ${order.name} lexicon` : undefined}
-            footerBackLabel={order ? withoutArticle(order.name) : undefined}
+            footerBackLabel={order ? `${withoutArticle(order.name)} lexicon` : undefined}
           />
         )
     }

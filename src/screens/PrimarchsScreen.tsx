@@ -1,18 +1,21 @@
 import { useMemo, useState } from 'react'
-import type { Primarch } from '@/data/types'
+import type { Chapter, Primarch } from '@/data/types'
 import { W, H, cx, cy, r1, r2, generateStars, interleaveByAllegiance, computePositions } from '@/components/primarchs/galaxyUtils'
 import GalaxyCore from '@/components/primarchs/GalaxyCore'
 import GalaxyNode from '@/components/primarchs/GalaxyNode'
 import GalaxyFocusPanel from '@/components/primarchs/GalaxyFocusPanel'
+import ChapterList from '@/components/primarchs/ChapterList'
 
 interface Props {
   primarchs: Primarch[]
+  chapters: Chapter[]
   onOpen: (id: string) => void
+  onOpenChapter: (id: string) => void
 }
 
 const STARS = generateStars()
 
-export default function PrimarchsScreen({ primarchs: allPrimarchs, onOpen }: Props) {
+export default function PrimarchsScreen({ primarchs: allPrimarchs, chapters, onOpen, onOpenChapter }: Props) {
   const primarchs = useMemo(() => allPrimarchs.filter(p => !p.isEmperor), [allPrimarchs])
   const emperor   = useMemo(() => allPrimarchs.find(p => p.isEmperor),    [allPrimarchs])
 
@@ -114,6 +117,8 @@ export default function PrimarchsScreen({ primarchs: allPrimarchs, onOpen }: Pro
           Hover a node · click to open the lexicon
         </div>
       </div>
+
+      <ChapterList chapters={chapters} onOpen={onOpenChapter} />
     </div>
   )
 }
