@@ -36,6 +36,7 @@ const lines = (selector) => [...document.querySelectorAll(selector)].map((el) =>
 const admech = readArchive('admech')
 const forge = admech.find((record) => record.category === 'Forge World')
 const theology = admech.find((record) => record.category === 'Theology')
+const order = readArchive('sororitas').find((record) => record.category === 'order-militant')
 
 describe('navigation', () => {
   // [where the visitor is, what they click, where it leads]
@@ -58,6 +59,9 @@ describe('navigation', () => {
     [['mech-entry', theology.id], /^Full Archive Record/, 'mech-lore', theology.id],
     [['mech-lore', theology.id], /^← (?!Return)/, 'mech-entry', theology.id],
     [['order', 'overview'], '← Back to archive', 'sororitas', null],
+    [['order', order.id], '← Orders Militant', 'sororitas', null],
+    [['order', order.id], /^Full Archive Record/, 'order-lore', order.id],
+    [['order-lore', order.id], /^← (?!Return)/, 'order', order.id],
     [['lore', 'horus'], 'Astropath home', 'galaxy', null],
     [['galaxy'], 'Adeptus Mechanicus', 'mechanicus', null],
     [['galaxy'], 'Adepta Sororitas', 'sororitas', null],

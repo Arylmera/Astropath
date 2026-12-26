@@ -49,9 +49,9 @@ describe('archive data', () => {
     }
   })
 
-  it('lists the Orders Militant without their file prefix', () => {
+  it('lists the Orders Militant under the id of their file', () => {
     const orders = readArchive('sororitas').filter((s) => s.category === 'order-militant')
-    assert.deepEqual(ids(DATA.sororitas), ids(orders).map((id) => id.replace(/^order-/, '')))
+    assert.deepEqual(ids(DATA.sororitas), ids(orders))
   })
 })
 

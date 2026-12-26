@@ -27,7 +27,7 @@ const modules = import.meta.glob<RawOrder>(
 const sororitas: Order[] = inIndexOrder(modules, sororitasIndex.order)
   .filter(m => m.category === 'order-militant')
   .map(m => ({
-    id:        m.id.replace(/^order-/, ''),
+    id:        m.id,
     name:      m.name,
     epithet:   m.epithet,
     matriarch: m.matriarch,

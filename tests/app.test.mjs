@@ -154,22 +154,30 @@ describe('Sororitas archive', () => {
     assert.ok(textOf(html).includes(`${sisters.length} Archived Sororitas Records`))
   })
 
-  it('shows the archive record of every panel, under the id the panel opens', () => {
-    for (const s of sisters) {
-      for (const view of ['order', 'order-lore']) {
-        const html = renderNav(view, s.id)
-        assert.equal(heading(html), s.title)
-        assert.match(html, /Retrieving archive record/)
-      }
+  const isOrder = (record) => record.category === 'order-militant'
+
+  it('opens the lexicon of an Order Militant from its panel', () => {
+    for (const o of sisters.filter(isOrder)) {
+      const html = renderNav('order', o.id)
+      assert.equal(heading(html), o.name)
+      assert.equal(chips(html).Matriarch, squash(o.matriarch))
+      assert.match(textOf(html), /Read the complete file on /)
     }
   })
 
-  it('shows the lexicon of an Order Militant under its short id', () => {
-    const orders = sisters.filter((s) => s.category === 'order-militant')
-    for (const o of orders) {
-      const html = renderNav('order', o.id.replace(/^order-/, ''))
-      assert.equal(heading(html), o.name)
-      assert.equal(chips(html).Matriarch, squash(o.matriarch))
+  it('opens the archive record of every other panel', () => {
+    for (const s of sisters.filter((record) => !isOrder(record))) {
+      const html = renderNav('order', s.id)
+      assert.equal(heading(html), s.title)
+      assert.match(html, /Retrieving archive record/)
+    }
+  })
+
+  it('shows the archive record of every record', () => {
+    for (const s of sisters) {
+      const html = renderNav('order-lore', s.id)
+      assert.equal(heading(html), s.title)
+      assert.match(html, /Retrieving archive record/)
     }
   })
 })
