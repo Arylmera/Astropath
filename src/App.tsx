@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { Nav, Theme, View } from '@/data/types'
+import { VIEWS, type Nav, type Theme, type View } from '@/data/types'
 import DATA from '@/data/astropath'
 import Chrome from '@/components/shared/Chrome'
 import Tweaks from '@/components/shared/Tweaks'
@@ -14,7 +14,7 @@ import OrderLexicon from '@/components/adeptaSororitas/OrderLexicon'
 import SororitasRecordView from '@/components/adeptaSororitas/SororitasRecordView'
 import PrimarchsScreen from '@/screens/PrimarchsScreen'
 import AdeptusMechanicusScreen from '@/screens/AdeptusMechanicusScreen'
-import type { Tab as MechTab } from '@/screens/mechTabs'
+import { TABS, type Tab as MechTab } from '@/screens/mechTabs'
 import AdeptaSororitasScreen from '@/screens/AdeptaSororitasScreen'
 import { sororitasEntries } from '@/data/sororitasEntries'
 import { withoutArticle } from '@/lib/lexicon'
@@ -23,12 +23,15 @@ const NAV_KEY      = 'astropath.nav'
 const THEME_KEY    = 'astropath.theme'
 const MECH_TAB_KEY = 'astropath.mechTab'
 
+const HOME: Nav = { view: 'galaxy', id: null }
+
+/** Where the visitor left the app; home when that is missing or not a known view. */
 function loadNav(): Nav {
   try {
-    const s = localStorage.getItem(NAV_KEY)
-    return s ? JSON.parse(s) : { view: 'galaxy', id: null }
+    const nav: Nav | null = JSON.parse(localStorage.getItem(NAV_KEY) ?? 'null')
+    return nav && VIEWS.includes(nav.view) ? nav : HOME
   } catch {
-    return { view: 'galaxy', id: null }
+    return HOME
   }
 }
 
@@ -37,7 +40,8 @@ function loadTheme(): Theme {
 }
 
 function loadMechTab(): MechTab {
-  return (localStorage.getItem(MECH_TAB_KEY) as MechTab) || 'Forge Worlds'
+  const stored = localStorage.getItem(MECH_TAB_KEY)
+  return TABS.find(tab => tab === stored) ?? 'Forge Worlds'
 }
 
 function archiveOf(view: View): string {
@@ -192,9 +196,6 @@ export default function App() {
             footerBackLabel={order ? withoutArticle(order.name) : undefined}
           />
         )
-
-      default:
-        return <div className="view"><p>Unknown view.</p></div>
     }
   }
 

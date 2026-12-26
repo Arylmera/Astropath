@@ -28,16 +28,21 @@ const sisters = readArchive('sororitas')
 
 describe('start of the app', () => {
   it('opens the galaxy map when nothing usable is stored', () => {
-    for (const storage of [{}, { 'astropath.nav': '{ not json' }]) {
-      assert.equal(heading(renderApp(storage)), 'The Twenty Primarchs')
+    for (const nav of [undefined, '{ not json', 'null', '7', '"galaxy"', '[]', '{}', '{"view":"no-such-view","id":null}', '{"view":"constructor"}']) {
+      assert.equal(heading(renderApp({ 'astropath.nav': nav })), 'The Twenty Primarchs', nav)
     }
   })
 
-  it('says so when a stored record or view does not exist', () => {
+  it('opens the forge worlds when the stored tab does not exist', () => {
+    for (const tab of ['no-such-tab', 'constructor']) {
+      assert.equal(heading(renderNav('mechanicus', null, { 'astropath.mechTab': tab })), 'Forge Worlds of the Omnissiah')
+    }
+  })
+
+  it('says so when a stored record does not exist', () => {
     for (const view of ['primarch', 'lore', 'legion', 'forge', 'forge-lore', 'mech-entry', 'mech-lore', 'order', 'order-lore']) {
       for (const id of ['no-such-record', null]) assert.match(textOf(renderNav(view, id)), /Not found\./, view)
     }
-    assert.match(textOf(renderNav('no-such-view')), /Unknown view\./)
   })
 
   it('marks the archive of the current view in the header', () => {

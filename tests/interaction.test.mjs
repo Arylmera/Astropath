@@ -74,7 +74,7 @@ describe('navigation', () => {
     fireEvent.click(button(name))
     assert.deepEqual(nav(), { view, id })
     assert.deepEqual(scrollTo.mock.calls, [[0, 0]])
-    assert.equal(screen.queryByText(/Not found|Unknown view/), null)
+    assert.equal(screen.queryByText(/Not found/), null)
     if (!id || !from[1]) assert.notEqual(title(), before)
   })
 
