@@ -222,6 +222,8 @@ a { color: inherit; text-decoration: none; }
   .galaxy-stats > div { text-align: left; }
   .galaxy-sub { max-width: none; }
 }
+/* Clear of the header, which is fixed from 721px. */
+@media (min-width: 721px) and (max-width: 900px) { .galaxy-header { padding-top: 88px; } }
 .galaxy-title {
   font-family: var(--font-display); font-weight: 300;
   font-size: clamp(48px, 7vw, 96px); letter-spacing: -0.02em; line-height: 0.95;
@@ -502,6 +504,8 @@ html[data-theme="archive"] .galaxy-focus-open { color: #f7f2e6; }
 
 /* ====== Mechanicus Archive ====== */
 .mechanicus-view { padding: 40px 24px 40px; min-height: calc(100vh - 66px); background: radial-gradient(ellipse at 50% 30%, var(--mech-glow) 0%, transparent 55%), var(--bg); }
+/* Clear of the fixed header, where the two are wide enough to meet. */
+@media (min-width: 721px) and (max-width: 1280px) { .mechanicus-view { padding-top: 88px; } }
 .mech-header { max-width: 1100px; margin: 0 auto 16px; text-align: center; }
 .mech-header-kicker { display: inline-flex; gap: 10px; align-items: center; font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.32em; text-transform: uppercase; color: var(--mech-line); opacity: 0.9; margin-bottom: 10px; }
 .mech-cog-sm { font-size: 14px; }
