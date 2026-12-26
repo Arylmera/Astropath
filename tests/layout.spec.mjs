@@ -74,7 +74,7 @@ for (const [width, height] of LAPTOPS) {
   })
 }
 
-for (const width of [721, 768, 1024]) {
+for (const width of [320, 360, 390, 721, 768, 1024]) {
   test(`no page is wider than a window of ${width}px`, async ({ page, open }) => {
     await page.setViewportSize({ width, height: 800 })
     for (const [view, id] of [
