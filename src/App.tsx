@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { VIEWS, type Nav, type Theme, type View } from '@/data/types'
+import { THEMES, VIEWS, type Nav, type Theme, type View } from '@/data/types'
 import DATA from '@/data/astropath'
 import Chrome from '@/components/shared/Chrome'
 import Tweaks from '@/components/shared/Tweaks'
@@ -19,6 +19,7 @@ import { TABS, type Tab as MechTab } from '@/screens/mechTabs'
 import AdeptaSororitasScreen from '@/screens/AdeptaSororitasScreen'
 import { sororitasEntries } from '@/data/sororitasEntries'
 import { withoutArticle } from '@/lib/lexicon'
+import { readStored, writeStored } from '@/lib/storage'
 
 const NAV_KEY      = 'astropath.nav'
 const THEME_KEY    = 'astropath.theme'
@@ -29,7 +30,7 @@ const HOME: Nav = { view: 'galaxy', id: null }
 /** Where the visitor left the app; home when that is missing or not a known view. */
 function loadNav(): Nav {
   try {
-    const nav: Nav | null = JSON.parse(localStorage.getItem(NAV_KEY) ?? 'null')
+    const nav: Nav | null = JSON.parse(readStored(NAV_KEY) ?? 'null')
     return nav && VIEWS.includes(nav.view) ? nav : HOME
   } catch {
     return HOME
@@ -37,11 +38,12 @@ function loadNav(): Nav {
 }
 
 function loadTheme(): Theme {
-  return (localStorage.getItem(THEME_KEY) as Theme) || 'void'
+  const stored = readStored(THEME_KEY)
+  return THEMES.find(theme => theme === stored) ?? 'void'
 }
 
 function loadMechTab(): MechTab {
-  const stored = localStorage.getItem(MECH_TAB_KEY)
+  const stored = readStored(MECH_TAB_KEY)
   return TABS.find(tab => tab === stored) ?? 'Forge Worlds'
 }
 
@@ -65,16 +67,16 @@ export default function App() {
   const [mechTab, setMechTab] = useState<MechTab>(loadMechTab)
 
   useEffect(() => {
-    localStorage.setItem(MECH_TAB_KEY, mechTab)
+    writeStored(MECH_TAB_KEY, mechTab)
   }, [mechTab])
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme)
-    localStorage.setItem(THEME_KEY, theme)
+    writeStored(THEME_KEY, theme)
   }, [theme])
 
   useEffect(() => {
-    localStorage.setItem(NAV_KEY, JSON.stringify(nav))
+    writeStored(NAV_KEY, JSON.stringify(nav))
     window.scrollTo(0, 0)
   }, [nav])
 

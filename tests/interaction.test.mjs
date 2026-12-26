@@ -44,6 +44,21 @@ const forge = admech.find((record) => record.category === 'Forge World')
 const theology = admech.find((record) => record.category === 'Theology')
 const order = readArchive('sororitas').find((record) => record.category === 'order-militant')
 
+describe('browser storage', () => {
+  it('works without it when the browser blocks it', () => {
+    const blocked = () => { throw new DOMException('The operation is insecure.', 'SecurityError') }
+    vi.stubGlobal('localStorage', { getItem: blocked, setItem: blocked })
+    render(createElement(App))
+    fireEvent.click(button(/^Horus/))
+    assert.equal(title(), 'Horus Lupercal')
+  })
+
+  it('falls back to the Void theme when the stored one does not exist', () => {
+    open('galaxy', null, { 'astropath.theme': 'no-such-theme' })
+    assert.equal(document.documentElement.dataset.theme, 'void')
+  })
+})
+
 describe('navigation', () => {
   // [where the visitor is, what they click, where it leads]
   const steps = [
