@@ -134,7 +134,8 @@ body {
   min-height: 100vh;
 }
 html[data-theme="archive"] body { background: var(--bg) !important; }
-body:has(.lore-view), body:has(.mechanicus-view), body:has(.galaxy) { overflow: hidden; }
+/* The record scrolls inside its own columns; every other page scrolls when it is taller than the window. */
+body:has(.lore-view) { overflow: hidden; }
 body:has(.lore-view) .app-footer { display: none; }
 @media (max-width: 960px) {
   body:has(.lore-view), body:has(.mechanicus-view), body:has(.galaxy) { overflow: auto; }
