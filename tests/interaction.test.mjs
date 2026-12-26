@@ -15,6 +15,7 @@ beforeEach(() => {
   fetch.mockReset().mockImplementation(async (url) => new Response(readAsset(url.replace('/src/assets/', ''))))
   vi.stubGlobal('fetch', fetch)
   vi.stubGlobal('scrollTo', vi.fn())
+  vi.stubGlobal('matchMedia', () => ({ matches: false })) // jsdom has none
 })
 afterEach(() => {
   cleanup()
@@ -141,13 +142,14 @@ describe('lore records', () => {
     assert.equal(manifest('Passages'), String(lines('.lore-doc p').length))
   })
 
-  it('scrolls to the section picked in the contents list', async () => {
+  it.each([[false, 'smooth'], [true, 'auto']])('scrolls to the section picked in the contents list (less motion: %s)', async (matches, behavior) => {
+    vi.stubGlobal('matchMedia', (query) => ({ matches: matches && query === '(prefers-reduced-motion: reduce)' }))
     open('lore', 'horus')
     const heading = (await loaded())[1]
     const scrolled = []
-    Element.prototype.scrollIntoView = function () { scrolled.push(this) }
+    Element.prototype.scrollIntoView = function (options) { scrolled.push([this, options.behavior]) }
     fireEvent.click(within(document.querySelector('.lore-toc')).getAllByRole('link')[1])
-    assert.deepEqual(scrolled, [heading.closest('section')])
+    assert.deepEqual(scrolled, [[heading.closest('section'), behavior]])
   })
 
   it('fetches a record once in a session', async () => {

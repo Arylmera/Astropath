@@ -8,6 +8,11 @@ function sectionId(title: string | null, idx: number): string {
     : `intro-${idx}`)
 }
 
+function scrollToSection(anchor: string) {
+  const lessMotion = matchMedia('(prefers-reduced-motion: reduce)').matches
+  document.getElementById(anchor)?.scrollIntoView({ behavior: lessMotion ? 'auto' : 'smooth', block: 'start' })
+}
+
 function LoreArticle({ doc }: { doc: LoreDocument }) {
   if (doc.status === 'loading') {
     return <div className="lore-doc-state">Retrieving archive record…</div>
@@ -149,7 +154,7 @@ export default function ArchiveLoreView({
                       href={`#${s.anchor}`}
                       onClick={e => {
                         e.preventDefault()
-                        document.getElementById(s.anchor)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                        scrollToSection(s.anchor)
                       }}
                     >
                       <span className="lore-toc-num">§{String(i + 1).padStart(2, '0')}</span>
