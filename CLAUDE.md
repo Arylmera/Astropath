@@ -17,7 +17,7 @@ Local dev server runs at http://192.168.1.101:5137/
 ## Hot file map
 Before reading these files, pick the section from the index below and use `Read offset/limit` (e.g. `Read offset:220 limit:80`). Open the full file only when editing across regions. Update this map in the same commit if line numbers shift materially.
 
-### src/index.css (~607 lines)
+### src/index.css (~606 lines)
 Theme tokens + CSS variables. Four themes via `html[data-theme]`: void (default `:root`), archive, cathedral, codex.
 Token families: `--bg*`, `--text`, `--accent`, `--sor-glow` (Sororitas ambience), `--mech-*` (Mechanicus).
 
