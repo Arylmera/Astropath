@@ -165,4 +165,24 @@ describe('lore records', () => {
     await waitFor(() => assert.ok(screen.getByText('Record unavailable.')))
     assert.equal(manifest('Sections'), '—')
   })
+
+  it('fetches a failed record again on request', async () => {
+    fetch.mockResolvedValueOnce(new Response('', { status: 503 }))
+    open('lore', 'vulkan')
+    fireEvent.click(await screen.findByRole('button', { name: 'Try again' }))
+    assert.ok(screen.getByText('Retrieving archive record…'))
+    await loaded()
+    assert.equal(screen.queryByText('Record unavailable.'), null)
+    assert.equal(fetch.mock.calls.length, 2)
+  })
+
+  it('fetches a failed record again when the visitor comes back to it', async () => {
+    fetch.mockRejectedValueOnce(new TypeError('Failed to fetch'))
+    open('lore', 'corax')
+    await screen.findByText('Record unavailable.')
+    fireEvent.click(button('← Back to lexicon'))
+    fireEvent.click(button(/^Full Archive Record/))
+    await loaded()
+    assert.equal(fetch.mock.calls.length, 2)
+  })
 })

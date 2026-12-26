@@ -4,7 +4,7 @@ import { loadLore, parseLoreMarkdown, type DatasetKey, type LoreSection } from '
 export type LoreDocument =
   | { status: 'loading' }
   | { status: 'ready'; sections: LoreSection[] }
-  | { status: 'error'; error: string }
+  | { status: 'error'; error: string; retry: () => void }
 
 const LOADING: LoreDocument = { status: 'loading' }
 const cache = new Map<string, LoreDocument>()
@@ -20,18 +20,25 @@ function store(key: string, doc: LoreDocument) {
   listeners.forEach(listener => listener())
 }
 
-/** The parsed record of an entry. Each record is fetched once, then kept for the session. */
+function load(key: string, datasetKey: DatasetKey, id: string) {
+  store(key, LOADING)
+  loadLore(datasetKey, id)
+    .then(text => store(key, { status: 'ready', sections: parseLoreMarkdown(text) }))
+    .catch(err => store(key, { status: 'error', error: String(err), retry: () => load(key, datasetKey, id) }))
+}
+
+/**
+ * The parsed record of an entry. A record is fetched once, then kept for the
+ * session; a failed fetch is tried again on `retry` and on the next visit.
+ */
 export function useLoreDocument(datasetKey: DatasetKey, id: string): LoreDocument {
   const key = `${datasetKey}:${id}`
   const getSnapshot = () => cache.get(key) ?? LOADING
   const doc = useSyncExternalStore(subscribe, getSnapshot, getSnapshot)
 
   useEffect(() => {
-    if (cache.has(key)) return
-    store(key, LOADING)
-    loadLore(datasetKey, id)
-      .then(text => store(key, { status: 'ready', sections: parseLoreMarkdown(text) }))
-      .catch(err => store(key, { status: 'error', error: String(err) }))
+    const cached = cache.get(key)
+    if (!cached || cached.status === 'error') load(key, datasetKey, id)
   }, [key, datasetKey, id])
 
   return doc

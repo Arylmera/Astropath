@@ -13,7 +13,12 @@ function LoreArticle({ doc }: { doc: LoreDocument }) {
     return <div className="lore-doc-state">Retrieving archive record…</div>
   }
   if (doc.status === 'error') {
-    return <div className="lore-doc-state">Record unavailable.</div>
+    return (
+      <div className="lore-doc-state">
+        <p>Record unavailable.</p>
+        <button className="back-btn" onClick={doc.retry}>Try again</button>
+      </div>
+    )
   }
   if (doc.sections.length === 0) {
     return <div className="lore-doc-state">No record on file.</div>
