@@ -19,11 +19,29 @@ const test = base.extend({
 const place = page => page.evaluate(() => JSON.parse(localStorage.getItem('astropath.nav')))
 const onTouch = (width, height) => ({ viewport: { width, height }, hasTouch: true, isMobile: true })
 
+/** The primarchs whose dot is under something else once it is scrolled to the middle of the window. */
+const coveredPrimarchs = page => page.evaluate(() => [...document.querySelectorAll('.galaxy-node')].filter(node => {
+  const dot = node.querySelector('.galaxy-node-dot')
+  dot.scrollIntoView({ block: 'center' })
+  const { x, y, width, height } = dot.getBoundingClientRect()
+  return !node.contains(document.elementFromPoint(x + width / 2, y + height / 2))
+}).map(node => node.getAttribute('aria-label')))
+
 const TOUCH_SCREENS = [[360, 780], [390, 844], [768, 1024], [1024, 768], [1180, 820]]
+const LAPTOPS = [[1280, 720], [1366, 768]]
 
 for (const [width, height] of TOUCH_SCREENS) {
   test.describe(`touch screen of ${width}x${height}`, () => {
     test.use(onTouch(width, height))
+
+    test('nothing lies over a primarch of the galaxy map', async ({ page, open }) => {
+      await open('galaxy')
+      const dots = page.locator('.galaxy-node-dot')
+      await expect(dots).toHaveCount(20)
+      expect(await coveredPrimarchs(page)).toEqual([])
+      await dots.first().tap()
+      expect((await place(page)).view).toBe('primarch')
+    })
 
     test('the first tap on a Mechanicus node opens its record', async ({ page, open }) => {
       await open('mechanicus')
@@ -33,6 +51,25 @@ for (const [width, height] of TOUCH_SCREENS) {
         await nodes.nth(i).locator('circle').first().tap()
         expect((await place(page)).view).toBe('forge')
       }
+    })
+  })
+}
+
+for (const [width, height] of LAPTOPS) {
+  test.describe(`laptop of ${width}x${height}`, () => {
+    test.use({ viewport: { width, height } })
+
+    test('nothing lies over a primarch or its name', async ({ page, open }) => {
+      await open('galaxy')
+      expect(await coveredPrimarchs(page)).toEqual([])
+      const hidden = await page.evaluate(() => {
+        const panel = document.querySelector('.galaxy-focus').getBoundingClientRect()
+        return [...document.querySelectorAll('.galaxy-node-label')].filter(label => {
+          const box = label.getBoundingClientRect()
+          return box.left < panel.right && box.right > panel.left && box.top < panel.bottom && box.bottom > panel.top
+        }).map(label => label.textContent)
+      })
+      expect(hidden).toEqual([])
     })
   })
 }
