@@ -79,6 +79,28 @@ describe('navigation', () => {
     if (!id || !from[1]) assert.notEqual(title(), before)
   })
 
+  const targets = [
+    [['galaxy'], 'The Emperor of Mankind', 'emperor'],
+    [['galaxy'], /^Horus/, 'horus'],
+    [['mechanicus'], new RegExp(`^${forge.title}`, 'i'), forge.id],
+    [['sororitas'], new RegExp(order.title), order.id],
+    [['primarch', 'horus'], /^Full Archive Record/, 'horus'],
+    [['legion', 'ultramarines'], /^Roboute Guilliman/, 'guilliman'],
+    [['lore', 'horus'], 'Astropath home', null],
+  ]
+  it.each(targets)('from %j, the keyboard reaches %s and opens it', (from, name, id) => {
+    for (const key of ['Enter', ' ']) {
+      open(...from)
+      const target = button(name)
+      target.focus()
+      assert.equal(document.activeElement, target)
+      fireEvent.keyDown(target, { key })
+      assert.equal(nav().id, id)
+      assert.notEqual(nav().view, from[0])
+      cleanup()
+    }
+  })
+
   it('opens each Sororitas panel under its own id', () => {
     open('sororitas')
     const panels = () => document.querySelectorAll('.sor-panel')
