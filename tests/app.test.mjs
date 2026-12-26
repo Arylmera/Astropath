@@ -101,10 +101,11 @@ describe('primarch archive', () => {
 })
 
 describe('Mechanicus archive', () => {
-  const byCategory = Map.groupBy(admech, (m) => m.category)
+  const categories = new Set(admech.map((m) => m.category))
 
   it('shows one node for each record of the stored tab', () => {
-    for (const [category, records] of byCategory) {
+    for (const category of categories) {
+      const records = admech.filter((m) => m.category === category)
       const tab = category === 'Forge World' ? 'Forge Worlds' : category
       const html = renderNav('mechanicus', null, { 'astropath.mechTab': tab })
       assert.equal(count(html, 'class="mech-node '), records.length, tab)

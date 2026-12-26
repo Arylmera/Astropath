@@ -1,7 +1,7 @@
 import { join } from "node:path";
-import { assetsDir, folderFiles, refreshArchive } from "./lib/archive.mjs";
+import { assetsDir, folderFiles, completeArchive } from "./lib/archive.mjs";
 
-// node scripts/fetch-primarchs.mjs [assets folder]
+// node scripts/fetch-primarchs.mjs [--refresh] [assets folder]
 
 const ENTRIES = [
   { id: "emperor",       legionNumber: null, legion: null,              title: "The Emperor of Mankind", page: "The_Emperor_of_Mankind" },
@@ -29,7 +29,7 @@ const ENTRIES = [
 
 const REDACTED_LORE = "All records of this primarch and his Legion have been struck from Imperial history. Their names, deeds, and the fate of their gene-sons are known only to the Emperor and a handful of loyal primarchs, who have sworn never to speak of them. Fan speculation and scattered in-universe hints exist, but canonical details remain deliberately absent.";
 
-await refreshArchive({
+await completeArchive({
   dir: join(assetsDir(), "primarchs"),
   entries: ENTRIES.map((e) => (e.page ? e : { ...e, staticLore: REDACTED_LORE })),
   files: folderFiles,

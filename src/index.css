@@ -488,7 +488,7 @@ html[data-theme="archive"] .galaxy-focus-open { color: #f7f2e6; }
 .lore-doc-state { padding: 40px 0; color: var(--text-muted); font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; text-align: center; }
 .lore-doc-section { display: flex; flex-direction: column; gap: 14px; scroll-margin-top: 40px; }
 /* Clear of the sticky header, which is up to 142px high. */
-@media (max-width: 720px) { .lore-doc-section { scroll-margin-top: 150px; } }
+@media (max-width: 960px) { .lore-doc-section { scroll-margin-top: 150px; } }
 .lore-doc-section p { margin: 0; font-size: 17px; line-height: 1.75; color: var(--text); text-wrap: pretty; letter-spacing: 0.002em; }
 .lore-doc-section:first-of-type > p:first-of-type::first-letter { float: left; font-size: 4.8em; line-height: 0.88; padding: 6px 12px 0 0; font-family: var(--font-display); font-weight: 500; color: var(--accent); letter-spacing: -0.02em; }
 .lore-doc-h { display: grid; grid-template-columns: auto auto 1fr; align-items: center; gap: 14px; margin: 8px 0 4px; padding: 0; font-size: 13px; font-family: var(--font-mono); letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-dim); font-weight: 500; }

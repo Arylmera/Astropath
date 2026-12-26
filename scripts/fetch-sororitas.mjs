@@ -1,7 +1,7 @@
 import { join } from "node:path";
-import { assetsDir, refreshArchive } from "./lib/archive.mjs";
+import { assetsDir, completeArchive } from "./lib/archive.mjs";
 
-// node scripts/fetch-sororitas.mjs [assets folder]
+// node scripts/fetch-sororitas.mjs [--refresh] [assets folder]
 
 const ENTRIES = [
   { id: "overview",            category: "overview",  title: "Adepta Sororitas",           page: "Adepta_Sororitas" },
@@ -23,4 +23,4 @@ const ENTRIES = [
   { id: "sisters-battle",      category: "related",   title: "Sisters of Battle",          page: "Sisters_of_Battle" },
 ];
 
-await refreshArchive({ dir: join(assetsDir(), "sororitas"), entries: ENTRIES });
+await completeArchive({ dir: join(assetsDir(), "sororitas"), entries: ENTRIES });

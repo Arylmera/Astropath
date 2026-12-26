@@ -93,7 +93,7 @@ describe('navigation', () => {
       open(...from)
       const target = button(name)
       target.focus()
-      assert.equal(document.activeElement, target)
+      assert.ok(document.activeElement === target) // `equal` would print both nodes, for minutes
       fireEvent.keyDown(target, { key })
       assert.equal(nav().id, id)
       assert.notEqual(nav().view, from[0])

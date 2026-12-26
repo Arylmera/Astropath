@@ -1,7 +1,7 @@
 import { join } from "node:path";
-import { assetsDir, refreshArchive } from "./lib/archive.mjs";
+import { assetsDir, completeArchive } from "./lib/archive.mjs";
 
-// node scripts/fetch-admech.mjs [assets folder]
+// node scripts/fetch-admech.mjs [--refresh] [assets folder]
 
 const ENTRIES = [
   { id: "adeptus-mechanicus", category: "Organisation", title: "Adeptus Mechanicus",      page: "Adeptus_Mechanicus" },
@@ -38,4 +38,4 @@ const ENTRIES = [
   { id: "schism-of-mars",     category: "History",      title: "Schism of Mars",           page: "Schism_of_Mars" },
 ];
 
-await refreshArchive({ dir: join(assetsDir(), "admech"), entries: ENTRIES });
+await completeArchive({ dir: join(assetsDir(), "admech"), entries: ENTRIES });

@@ -60,7 +60,7 @@ Views are dispatched from `App.tsx` via a `Nav = { view, id }` state object; arc
 3. For Adepta Sororitas, also add the glass case in `components/adeptaSororitas/StainedGlass.tsx`.
 4. If a fetch/lookup fails while gathering data, log the gap in `TODO.md`.
 
-`node scripts/fetch-<faction>.mjs [assets folder]` refreshes the lore of an archive from the wiki. It keeps every JSON field already on file. Name a copy of `src/assets` to try it first.
+`node scripts/fetch-<faction>.mjs [--refresh] [assets folder]` fetches the records that are missing from an archive. `--refresh` also replaces the existing `.md` files with the wiki text, so edits made by hand in them are lost; the JSON fields on file always stay. Name a copy of `src/assets` to try it first.
 
 See [CODING_PRACTICE.md](./CODING_PRACTICE.md) for TypeScript, Vite, and React conventions used throughout the repo.
 

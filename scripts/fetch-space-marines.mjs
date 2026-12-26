@@ -1,7 +1,7 @@
 import { join } from "node:path";
-import { assetsDir, refreshArchive } from "./lib/archive.mjs";
+import { assetsDir, completeArchive } from "./lib/archive.mjs";
 
-// node scripts/fetch-space-marines.mjs [assets folder]
+// node scripts/fetch-space-marines.mjs [--refresh] [assets folder]
 
 const ENTRIES = [
   // First Founding loyalist Legions / successor Chapters
@@ -37,4 +37,4 @@ const ENTRIES = [
   { id: "minotaurs",         founding: "Unknown",legionNumber: null,   primarch: "Unknown",          allegiance: "Loyalist", title: "Minotaurs",         page: "Minotaurs" },
 ];
 
-await refreshArchive({ dir: join(assetsDir(), "space-marines"), entries: ENTRIES });
+await completeArchive({ dir: join(assetsDir(), "space-marines"), entries: ENTRIES });
