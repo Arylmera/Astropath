@@ -74,6 +74,46 @@ describe('parseLoreMarkdown', () => {
     assert.deepEqual(paragraphs('Note: see talk page.\n\n, a cut caption\n\n{{Stub}}\n\nKept.'), ['Kept.'])
   })
 
+  it('drops a cut caption or a note without the text under it', () => {
+    assert.deepEqual(paragraphs(', a cut caption\nThe text\ngoes on.'), ['The text goes on.'])
+    assert.deepEqual(paragraphs('Note: once canon.\n, a cut caption\nThe text.'), ['The text.'])
+    assert.deepEqual(paragraphs('The text\n, of course, goes on.'), ['The text , of course, goes on.'])
+  })
+
+  it('shows every line of text of every record the app can open', () => {
+    const letters = (text) => text.replace(/[^\p{L}\p{N}]+/gu, '')
+    const visible = (line) => letters(line
+      .replace(/\[https?:\S+ ([^\]]+)\]/g, '$1')
+      .replace(/\[\[(?:[^\]|]+\|)?([^\]]+)\]\]/g, '$1')
+      .replace(/<[^>]+>|\{\{[^}]*\}\}/g, ''))
+    // What the parser leaves out on purpose: editor notes, cut captions, wiki links, a heading over
+    // nothing but videos, and the name of an image.
+    const left = /^(?:Note:|, |## Videos$|(?:\[\[)?category:\S|[a-z]{2}:\S)/i
+    const image = /^\s*(?:(?:File|Image):[^|]*|[^|]*\.(?:jpe?g|png|gif|webp|svg)\s*)(?:\||$)/i
+    const hidden = []
+    let lines = 0
+    for (const archive of ['primarchs', 'admech', 'sororitas', 'space-marines']) {
+      for (const id of ids(readArchive(archive))) {
+        const path = archive === 'primarchs' ? `${archive}/${id}/lore.md` : `${archive}/${id}.md`
+        const source = readAsset(path)
+        const shown = letters(parse(source)
+          .flatMap(({ title, paragraphs }) => [title ?? '', ...paragraphs.flatMap((block) => block.numbered ?? block)])
+          .join(' '))
+        let end = 0
+        source.split(/\r?\n/).forEach((line, i) => {
+          if (left.test(line)) return
+          lines++
+          const text = visible(line.replace(image, ''))
+          const start = shown.indexOf(text, end)
+          if (start < 0) hidden.push(`${path}:${i + 1} ${line.slice(0, 60)}`)
+          else end = start + text.length
+        })
+      }
+    }
+    assert.ok(lines > 10_000, `${lines} lines`)
+    assert.deepEqual(hidden, [])
+  })
+
   it('finds text and no leftover wiki link in every record the app can open', () => {
     for (const archive of ['primarchs', 'admech', 'sororitas', 'space-marines']) {
       for (const id of ids(readArchive(archive))) {
