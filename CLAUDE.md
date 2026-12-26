@@ -7,7 +7,7 @@ Always read and follow [CODING_PRACTICE.md](./CODING_PRACTICE.md) when writing o
 After every code change, run a refactoring pass: remove duplication, simplify abstractions, improve naming, and ensure consistency with the surrounding code. Use the `simplify` skill when available.
 
 ## Dev server
-Local dev server runs at http://192.168.1.101:5137/
+Local dev server runs at http://192.168.1.101:5173/
 
 ## Repo conventions
 - Data files: `src/assets/<faction>/` (JSON + MD pairs, plus `index.json`).
