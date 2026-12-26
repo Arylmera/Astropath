@@ -199,6 +199,17 @@ for (const width of [721, 800, 1000]) {
   })
 }
 
+for (const [width, height] of [[390, 844], [900, 800], [961, 700], [961, 900], [1280, 800], [1366, 768], [1920, 900], [1920, 1080]]) {
+  test(`the Back button of a record takes a mouse click at ${width}x${height}`, async ({ page, open }) => {
+    await page.setViewportSize({ width, height })
+    for (const [view, id, back] of [['lore', 'horus', 'primarch'], ['mech-lore', 'standard-template-construct', 'mech-entry'], ['chapter-lore', 'black-templars', 'galaxy']]) {
+      await open(view, id)
+      await page.locator('.lore-mast-back').click({ timeout: 15_000 })
+      await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('astropath.nav')).view), view).toBe(back)
+    }
+  })
+}
+
 test('the Back button of a flat record header leaves the title free', async ({ page, open }) => {
   for (const width of [961, 1040, 1280]) {
     await page.setViewportSize({ width, height: 700 })

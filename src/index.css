@@ -512,7 +512,7 @@ html[data-theme="archive"] .galaxy-focus-open { color: #f7f2e6; }
   .lore-view { padding: 8px 48px 12px; }
   .lore-mast { padding: 10px 22px 8px; margin-bottom: 12px; }
   .lore-mast-top { display: none; }
-  .lore-mast-back { position: absolute; top: 12px; right: 22px; margin: 0; display: block; max-width: 320px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lore-mast-back { position: absolute; z-index: 2; top: 12px; right: 22px; margin: 0; display: block; max-width: 320px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .lore-mast-body { padding: 0 340px 6px 0; }
   .lore-mast .lore-mast-numeral { font-size: 48px; }
   .lore-mast-numeral.forge-roman svg { width: 56px; height: 56px; }
