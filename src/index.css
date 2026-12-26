@@ -343,6 +343,7 @@ html[data-theme="archive"] .galaxy-focus-open { color: #f7f2e6; }
 .legion-title .motto { font-family: var(--font-display); font-style: italic; font-weight: 300; font-size: 18px; color: var(--text-dim); }
 .legion-strength { text-align: right; font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--text-dim); }
 .legion-strength .label { color: var(--text-muted); font-size: 9px; }
+@media (max-width: 720px) { .legion-header { grid-template-columns: 1fr; gap: 16px; } .legion-strength { text-align: left; } }
 .legion-body { display: grid; grid-template-columns: 1fr 320px; gap: 64px; padding-top: 48px; }
 @media (max-width: 900px) { .legion-body { grid-template-columns: 1fr; gap: 40px; } }
 .legion-lore { font-family: var(--font-display); font-weight: 300; font-size: 17px; line-height: 1.75; max-width: 62ch; }
@@ -447,6 +448,7 @@ html[data-theme="archive"] .galaxy-focus-open { color: #f7f2e6; }
 .lore-mast-top { position: relative; display: flex; justify-content: space-between; align-items: center; padding: 4px 0 10px; margin-bottom: 4px; border-bottom: 1px dashed var(--border-soft); z-index: 1; }
 .lore-mast-rail { display: flex; align-items: center; gap: 10px; font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-muted); }
 .lore-mast-rail.right { justify-content: flex-end; }
+@media (max-width: 720px) { .lore-mast-top { flex-direction: column; align-items: flex-start; gap: 4px; } .lore-mast-rail { flex-wrap: wrap; row-gap: 2px; } .lore-mast-rail.right { justify-content: flex-start; } }
 .lore-mast-mark { color: var(--accent); font-weight: 600; }
 .lore-mast-sep { color: var(--border); opacity: 0.7; }
 .lore-mast-back { position: relative; z-index: 1; margin-bottom: 12px; }
