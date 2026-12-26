@@ -41,8 +41,12 @@ describe('parseLoreMarkdown', () => {
     assert.deepEqual(paragraphs('*One\nNote: see above.\n*Two\n, the last'), [['One Note: see above.', 'Two , the last']])
   })
 
+  it('keeps what is left of an image caption out of the list line above it', () => {
+    assert.deepEqual(paragraphs('*One.\n heraldry\n*Two.\nIt goes on.'), [['One.'], 'heraldry', ['Two. It goes on.']])
+  })
+
   it('drops the wiki categories and the links to other languages', () => {
-    assert.deepEqual(paragraphs('The end.\nes:Horus\nES:Horus\nCategory:H\n[[Category:Black Legion]]\n\nCategory:Primarchs'), ['The end.'])
+    assert.deepEqual(paragraphs('The end.\nes:Horus\nES:Horus\nCategory:H\ncategory:H\n[[Category:Black Legion]]\n\nCategory:Primarchs'), ['The end.'])
     assert.deepEqual(paragraphs('Category: a word of the text.\n\nHe said: go.'), ['Category: a word of the text.', 'He said: go.'])
   })
 
@@ -76,7 +80,7 @@ describe('parseLoreMarkdown', () => {
         const path = archive === 'primarchs' ? `${archive}/${id}/lore.md` : `${archive}/${id}.md`
         const text = paragraphs(readAsset(path)).flatMap((block) => block.numbered ?? block).join('\n')
         assert.ok(text.length > 0, path)
-        assert.doesNotMatch(text, /\[\[|\]\]|<\/?\w+>|^[*#;]|^Category:\S|^es:|^File:|\.(?:jpe?g|png|gif|webp|svg)\|/im, path)
+        assert.doesNotMatch(text, /\[\[|\]\]|<\/?\w+>|^[*#;]|Category:\S|^es:|^File:|\.(?:jpe?g|png|gif|webp|svg)\|/im, path)
       }
     }
   })

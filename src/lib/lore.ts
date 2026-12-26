@@ -41,7 +41,7 @@ function cleanLoreLine(s: string): string {
 }
 
 /** A category or a link to the same page in another language: it is about the wiki page, not about its subject. */
-const WIKI_LINE = /^(?:\[\[)?(?:Category:\S|(?:[a-z]{2}|ES):\S)/
+const WIKI_LINE = /^(?:\[\[)?(?:[Cc]ategory:\S|(?:[a-z]{2}|ES):\S)/
 
 /** An image of a gallery, as `File:Name.jpg|caption` or `Name.jpg|caption`; a video has no extension. */
 const GALLERY_LINE = /^\s*(?:(?:File|Image):[^|]*|[^|]*\.(?:jpe?g|png|gif|webp|svg)\s*)(?:\||$)/i
@@ -108,7 +108,8 @@ export function parseLoreMarkdown(md: string): LoreSection[] {
       flushList()
       buf.push(line.slice(1))
       flushPara()
-    } else if (list && !afterBlank) {
+    } else if (list && !afterBlank && !/^\s/.test(line)) {
+      // A line that starts with a space is what is left of a cut caption, not the rest of the item.
       list.items[list.items.length - 1] += ` ${line}`
     } else {
       flushList()
