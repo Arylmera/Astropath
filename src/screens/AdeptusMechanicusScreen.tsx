@@ -6,6 +6,7 @@ import { activatable } from '@/lib/activatable'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import MechanicalCog from '@/components/mechanicus/MechanicalCog'
 import { mechEntryFields } from '@/components/mechanicus/mechEntryFields'
+import { chainLayout, ringLayout, type DiagramNode } from '@/components/mechanicus/diagramLayout'
 import { wrapLabel } from '@/components/mechanicus/wrapLabel'
 
 // ---- Tab config ------------------------------------------------------------
@@ -87,21 +88,16 @@ function entryToNode(e: MechEntry, kicker: string): MechNode {
 
 // ---- Diagram labels ---------------------------------------------------------
 
-/** Half the width of the diagram; its height is 900. */
-const HALF_WIDTH = 560
-
-/** The name and the sublabel of a node, on the ray at angle `a`, wrapped to stay inside the diagram. */
-function NodeLabel({ node, a, x }: { node: MechNode; a: number; x: number }) {
-  const dx     = Math.cos(a) * 70
-  const anchor = Math.cos(a) > 0.2 ? 'start' : Math.cos(a) < -0.2 ? 'end' : 'middle'
-  const room   = anchor === 'middle' ? 240 : HALF_WIDTH - Math.abs(x + dx)
-  const name     = wrapLabel(node.name.toUpperCase(), Math.floor(room / 11.5), 2)
-  const sublabel = wrapLabel(node.sublabel, Math.floor(room / 8), 2)
-  // Over the top node, more lines grow up, away from its cog.
-  const lift = anchor === 'middle' && Math.sin(a) < 0 ? (name.length - 1) * 17 + (sublabel.length - 1) * 13 : 0
+/** The name and the sublabel of a node. */
+function NodeLabel({ node, label }: { node: MechNode; label: DiagramNode['label'] }) {
+  const name     = wrapLabel(node.name.toUpperCase(), label.nameChars, 2)
+  const sublabel = wrapLabel(node.sublabel, label.sublabelChars, label.sublabelLines)
+  const lift = label.grows === 'up'   ? (name.length - 1) * 17 + (sublabel.length - 1) * 13
+             : label.grows === 'both' ? ((name.length - 1) * 17 + sublabel.length * 13 + 5) / 2
+             : 0
 
   return (
-    <g transform={`translate(${dx} ${Math.sin(a) * 70 - lift})`} textAnchor={anchor} dominantBaseline="middle">
+    <g transform={`translate(${label.x} ${label.y - lift})`} textAnchor={label.anchor} dominantBaseline="middle">
       {name.map((line, i) => (
         <text key={i} y={i * 17}
           fontFamily="'Space Grotesk', sans-serif"
@@ -137,6 +133,7 @@ interface ArchiveProps {
 export default function AdeptusMechanicusScreen({ forges, entries, onOpen, tab, onTabChange }: ArchiveProps) {
   const [activeId, setActive] = useState<string | null>(null)
   const touch = useMediaQuery('(hover: none)')
+  const phone = useMediaQuery('(max-width: 720px)')
 
   const nodes = useMemo<MechNode[]>(() => {
     if (tab === 'Forge Worlds') return forges.map(forgeToNode)
@@ -146,13 +143,7 @@ export default function AdeptusMechanicusScreen({ forges, entries, onOpen, tab, 
   // The last node stays active, so the pointer and Tab can reach the panel. A finger cannot hover: it starts on the first.
   const active = nodes.find(node => node.id === activeId) ?? (touch ? nodes[0] : null)
 
-  const n = nodes.length
-  const R = 310
-
-  const positions = useMemo(() => nodes.map((node, i) => {
-    const a = (i / Math.max(n, 1)) * Math.PI * 2 - Math.PI / 2
-    return { id: node.id, x: Math.cos(a) * R, y: Math.sin(a) * R, a }
-  }), [nodes, n])
+  const layout = useMemo(() => (phone ? chainLayout : ringLayout)(nodes.length), [phone, nodes.length])
 
   const meta = TAB_META[tab]
 
@@ -180,7 +171,7 @@ export default function AdeptusMechanicusScreen({ forges, entries, onOpen, tab, 
       </nav>
 
       <div className="mech-stage">
-          <svg className="mech-diagram" viewBox={`${-HALF_WIDTH} -450 ${HALF_WIDTH * 2} 900`} preserveAspectRatio="xMidYMid meet">
+          <svg className="mech-diagram" viewBox={layout.viewBox} preserveAspectRatio="xMidYMid meet">
             <defs>
               <radialGradient id="mech-bg" cx="50%" cy="50%" r="50%">
                 <stop offset="0"   stopColor="var(--mech-glow)" stopOpacity="1" />
@@ -192,33 +183,31 @@ export default function AdeptusMechanicusScreen({ forges, entries, onOpen, tab, 
               </pattern>
             </defs>
 
-            <circle r="380" fill="url(#mech-bg)" />
-            <circle r="360" fill="none" stroke="var(--mech-line)" strokeWidth="0.5" opacity="0.25" strokeDasharray="2 6" />
-            <circle r="340" fill="none" stroke="var(--mech-line)" strokeWidth="0.5" opacity="0.35" />
-            <circle r="310" fill="none" stroke="var(--mech-line)" strokeWidth="0.5" opacity="0.35" />
-            <circle r="240" fill="none" stroke="var(--mech-line)" strokeWidth="0.5" opacity="0.25" strokeDasharray="1 4" />
-
-            {Array.from({ length: n }, (_, i) => {
-              const a = (i / n) * Math.PI * 2 - Math.PI / 2
-              return (
-                <line key={i}
-                  x1={Math.cos(a) * 160} y1={Math.sin(a) * 160}
-                  x2={Math.cos(a) * 310} y2={Math.sin(a) * 310}
-                  stroke="var(--mech-line)" strokeWidth="0.5" opacity="0.35" />
-              )
-            })}
-
-            <g className="mech-cog-center">
-              <MechanicalCog teeth={24} outer={170} inner={148} />
+            <g transform={`translate(${layout.core.x} ${layout.core.y}) scale(${layout.core.scale})`}>
+              <circle r="380" fill="url(#mech-bg)" />
+              <circle r="360" fill="none" stroke="var(--mech-line)" strokeWidth="0.5" opacity="0.25" strokeDasharray="2 6" />
+              <circle r="340" fill="none" stroke="var(--mech-line)" strokeWidth="0.5" opacity="0.35" />
+              <circle r="310" fill="none" stroke="var(--mech-line)" strokeWidth="0.5" opacity="0.35" />
+              <circle r="240" fill="none" stroke="var(--mech-line)" strokeWidth="0.5" opacity="0.25" strokeDasharray="1 4" />
             </g>
 
-            {positions.map((pos, i) => {
-              const node    = nodes[i]
+            {layout.nodes.map(({ x, y, from }, i) => (
+              <line key={i} x1={from.x} y1={from.y} x2={x} y2={y} stroke="var(--mech-line)" strokeWidth="0.5" opacity="0.35" />
+            ))}
+
+            <g transform={`translate(${layout.core.x} ${layout.core.y}) scale(${layout.core.scale})`}>
+              <g className="mech-cog-center">
+                <MechanicalCog teeth={24} outer={170} inner={148} />
+              </g>
+            </g>
+
+            {layout.nodes.map(({ x, y, spur, label }, i) => {
+              const node     = nodes[i]
               const isActive = active === node
               return (
                 <g key={node.id}
                   className={`mech-node ${isActive ? 'active' : ''}`}
-                  transform={`translate(${pos.x} ${pos.y})`}
+                  transform={`translate(${x} ${y})`}
                   {...activatable(() => onOpen(node.id))}
                   onMouseEnter={() => setActive(node.id)}
                   onFocus={() => setActive(node.id)}
@@ -228,10 +217,9 @@ export default function AdeptusMechanicusScreen({ forges, entries, onOpen, tab, 
                   <MechanicalCog teeth={10} outer={22} inner={18} small
                     cogFill={isActive ? 'var(--mech-line)' : 'var(--mech-cog)'}
                     innerFill={isActive ? 'var(--mech-cog-inner)' : 'var(--mech-bg)'} />
-                  <line x1="0" y1="0"
-                    x2={Math.cos(pos.a) * 56} y2={Math.sin(pos.a) * 56}
+                  <line x1="0" y1="0" x2={spur.x} y2={spur.y}
                     stroke="var(--mech-line)" strokeWidth="0.5" opacity="0.7" />
-                  <NodeLabel node={node} a={pos.a} x={pos.x} />
+                  <NodeLabel node={node} label={label} />
                 </g>
               )
             })}

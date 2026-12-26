@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import type { Chapter, Primarch } from '@/data/types'
-import { W, H, cx, cy, r1, r2, generateStars, interleaveByAllegiance, computePositions } from '@/components/primarchs/galaxyUtils'
+import { columnLayout, generateStars, interleaveByAllegiance, ringLayout } from '@/components/primarchs/galaxyUtils'
+import { useMediaQuery } from '@/hooks/useMediaQuery'
 import GalaxyCore from '@/components/primarchs/GalaxyCore'
 import GalaxyNode from '@/components/primarchs/GalaxyNode'
 import GalaxyFocusPanel from '@/components/primarchs/GalaxyFocusPanel'
@@ -33,7 +34,11 @@ export default function PrimarchsScreen({ primarchs: allPrimarchs, chapters, onO
   const focus  = primarchs.find(p => p.id === active) ?? null
 
   const ordered   = useMemo(() => interleaveByAllegiance(primarchs), [primarchs])
-  const positions = useMemo(() => computePositions(ordered), [ordered])
+  const phone     = useMediaQuery('(max-width: 720px)')
+  const { width, height, core, orbits, nodes } = useMemo(
+    () => phone ? columnLayout(ordered) : ringLayout(ordered),
+    [phone, ordered],
+  )
 
   const loyalCount   = primarchs.filter(p => p.allegiance === 'Loyalist').length
   const traitorCount = primarchs.filter(p => p.allegiance === 'Traitor').length
@@ -66,25 +71,25 @@ export default function PrimarchsScreen({ primarchs: allPrimarchs, chapters, onO
       </header>
 
       <div className="galaxy-stage">
-        <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid meet">
+        <svg viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="xMidYMid meet">
           {STARS.map((s, i) => (
-            <circle key={i} cx={s.x} cy={s.y} r={s.r}
+            <circle key={i} cx={s.x * width} cy={s.y * height} r={s.r}
               fill="currentColor" opacity={s.o}
               style={{ color: 'var(--text-muted)' }} />
           ))}
 
-          <circle cx={cx} cy={cy} r={r1} className="galaxy-orbit" />
-          <circle cx={cx} cy={cy} r={r2} className="galaxy-orbit" />
-          <circle cx={cx} cy={cy} r={r2 + 50} className="galaxy-orbit" />
+          {orbits.map(r => <circle key={r} cx={core.x} cy={core.y} r={r} className="galaxy-orbit" />)}
 
-          {positions.map(({ x, y, p }) => (
-            <line key={`s-${p.id}`} x1={cx} y1={cy} x2={x} y2={y}
+          {nodes.map(({ x, y, p, from }) => (
+            <line key={`s-${p.id}`} x1={from.x} y1={from.y} x2={x} y2={y}
               className="galaxy-spoke"
               strokeWidth={active === p.id ? 1 : 0.5} />
           ))}
 
           <GalaxyCore
             emperor={emperor}
+            x={core.x}
+            y={core.y}
             coreHover={coreHover}
             onMouseEnter={() => setCoreHover(true)}
             onMouseLeave={() => setCoreHover(false)}
@@ -92,10 +97,10 @@ export default function PrimarchsScreen({ primarchs: allPrimarchs, chapters, onO
           />
 
           {/* Under every node, so that a wide target never covers the name of a neighbour. */}
-          {positions.map(({ p, x, y }) => (
+          {nodes.map(({ p, x, y }) => (
             <circle key={p.id} data-primarch={p.id} cx={x} cy={y} className="galaxy-node-hit" {...pointerProps(p.id)} />
           ))}
-          {positions.map(node => (
+          {nodes.map(node => (
             <GalaxyNode key={node.p.id} node={node} isActive={active === node.p.id} {...pointerProps(node.p.id)} />
           ))}
         </svg>

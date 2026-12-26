@@ -243,3 +243,43 @@ test('the Theme button leaves the footer link free on a phone', async ({ page, o
     expect(apart, view).toBe(true)
   }
 })
+
+for (const [width, height] of [[320, 568], [360, 780], [390, 844], [430, 932]]) {
+  test.describe(`names on a phone of ${width}px`, () => {
+    test.use(onTouch(width, height))
+
+    /** What is wrong with the names of the drawing: too small, cut by the window, over one another, or taken by another node. */
+    const faults = (page, nodes) => page.evaluate(nodes => {
+      const frame = document.querySelector(nodes).ownerSVGElement.getBoundingClientRect()
+      const all = [...document.querySelectorAll(nodes)].flatMap(node => [...node.querySelectorAll('text')].map(text => {
+        text.scrollIntoView({ block: 'center' })
+        const { left, right, top, bottom } = text.getBoundingClientRect()
+        const size = parseFloat(getComputedStyle(text).fontSize) * text.getScreenCTM().a
+        const hits = Array.from({ length: 9 }, (_, i) => document.elementFromPoint(left + 1 + (right - left - 2) * i / 8, (top + bottom) / 2))
+        const taken = hits.some(hit => hit?.closest(nodes) && hit.closest(nodes) !== node)
+        return { text: text.textContent, first: text === node.querySelector('text'), size, taken, left, right, top: top + scrollY, bottom: bottom + scrollY }
+      }))
+      const meets = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom - 1 && a.bottom - 1 > b.top
+      return all.flatMap((a, i) => [
+        a.size < (a.first ? 9.5 : 8) && `${a.text}: ${a.size.toFixed(1)}px`,
+        (a.left < frame.left || a.right > frame.right || a.text.endsWith('…')) && `${a.text}: cut`,
+        a.taken && `${a.text}: another node takes the tap`,
+        ...all.slice(i + 1).filter(b => meets(a, b)).map(b => `${a.text} over ${b.text}`),
+      ].filter(Boolean))
+    }, nodes)
+
+    test('the galaxy map', async ({ page, open }) => {
+      await open('galaxy')
+      expect(await faults(page, '.galaxy-node')).toEqual([])
+      await page.getByRole('button', { name: /^The Emperor/ }).tap()
+      expect(await place(page)).toEqual({ view: 'primarch', id: 'emperor' })
+    })
+
+    test('the Mechanicus diagram', async ({ page, open }) => {
+      for (const mechTab of TABS) {
+        await open('mechanicus', null, { mechTab })
+        expect(await faults(page, '.mech-node'), mechTab).toEqual([])
+      }
+    })
+  })
+}
