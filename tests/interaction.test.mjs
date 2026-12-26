@@ -10,12 +10,17 @@ const NAV = 'astropath.nav'
 const MECH_TAB = 'astropath.mechTab'
 const fetch = vi.fn()
 
+// jsdom has no matchMedia.
+const stubMedia = (matching) => vi.stubGlobal('matchMedia', (query) => ({
+  matches: query === matching, addEventListener() {}, removeEventListener() {},
+}))
+
 beforeEach(() => {
   localStorage.clear()
   fetch.mockReset().mockImplementation(async (url) => new Response(readAsset(url.replace('/src/assets/', ''))))
   vi.stubGlobal('fetch', fetch)
   vi.stubGlobal('scrollTo', vi.fn())
-  vi.stubGlobal('matchMedia', () => ({ matches: false })) // jsdom has none
+  stubMedia(null)
 })
 afterEach(() => {
   cleanup()
@@ -185,14 +190,15 @@ describe('lore records', () => {
     assert.equal(manifest('Passages'), String(lines('.lore-doc p').length))
   })
 
-  it('lets the keyboard reach the text, which has its own scroll bar', async () => {
+  it.each([[true, 0], [false, -1]])('has a tab stop on the text when it has its own scroll bar (wide screen: %s)', async (wide, tabIndex) => {
+    stubMedia(wide && '(min-width: 961px)')
     open('lore', 'horus')
     await loaded()
-    assert.equal(screen.getByRole('article', { name: /^Horus/ }).tabIndex, 0)
+    assert.equal(screen.getByRole('article', { name: /^Horus/ }).tabIndex, tabIndex)
   })
 
   it.each([[false, 'smooth'], [true, 'auto']])('scrolls to the section picked in the contents list (less motion: %s)', async (matches, behavior) => {
-    vi.stubGlobal('matchMedia', (query) => ({ matches: matches && query === '(prefers-reduced-motion: reduce)' }))
+    stubMedia(matches && '(prefers-reduced-motion: reduce)')
     open('lore', 'horus')
     const heading = (await loaded())[1]
     const scrolled = []

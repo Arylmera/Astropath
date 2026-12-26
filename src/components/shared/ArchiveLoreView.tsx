@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { useLoreDocument, type LoreDocument } from '@/hooks/useLoreDocument'
+import { useMediaQuery } from '@/hooks/useMediaQuery'
 import type { DatasetKey } from '@/lib/lore'
 
 function sectionId(title: string | null, idx: number): string {
@@ -87,6 +88,8 @@ export default function ArchiveLoreView({
   footerBackLabel,
 }: ArchiveLoreViewProps) {
   const doc = useLoreDocument(datasetKey, id)
+  // Above 960px the text has its own scroll bar (see .lore-article), so the keyboard must reach it.
+  const textScrolls = useMediaQuery('(min-width: 961px)')
 
   const sections       = doc.status === 'ready' ? doc.sections : null
   const passages       = sections?.reduce((n, s) => n + s.paragraphs.length, 0)
@@ -168,8 +171,7 @@ export default function ArchiveLoreView({
             )}
           </aside>
 
-          {/* It scrolls on its own, so the keyboard must be able to reach it. */}
-          <article className="lore-article" tabIndex={0} aria-label={title}>
+          <article className="lore-article" tabIndex={textScrolls ? 0 : undefined} aria-label={title}>
             <div className="lore-article-meta">
               <span>SOURCE · Warhammer 40k Fandom · CC-BY-SA</span>
               <span>{filename}</span>
