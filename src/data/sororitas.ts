@@ -1,4 +1,5 @@
 import type { Order } from './types'
+import { inIndexOrder } from './inIndexOrder'
 import sororitasIndex from '../assets/sororitas/index.json'
 
 type RawOrder = {
@@ -23,14 +24,10 @@ const modules = import.meta.glob<RawOrder>(
   { eager: true, import: 'default' },
 )
 
-const byId = new Map<string, RawOrder>()
-for (const mod of Object.values(modules)) byId.set(mod.id, mod)
-
-const sororitas: Order[] = sororitasIndex.order
-  .map(id => byId.get(id))
-  .filter((m): m is RawOrder => Boolean(m) && m!.category === 'order-militant')
+const sororitas: Order[] = inIndexOrder(modules, sororitasIndex.order)
+  .filter(m => m.category === 'order-militant')
   .map(m => ({
-    id:        m.id.replace(/^order-/, ''),
+    id:        m.id,
     name:      m.name,
     epithet:   m.epithet,
     matriarch: m.matriarch,

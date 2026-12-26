@@ -1,12 +1,7 @@
-import { writeFileSync, mkdirSync } from "node:fs";
-import { dirname, resolve, join } from "node:path";
-import { fileURLToPath } from "node:url";
-import { polishLore } from "./lib/lore-cleaner.mjs";
+import { join } from "node:path";
+import { assetsDir, folderFiles, completeArchive } from "./lib/archive.mjs";
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
-const OUT_DIR = resolve(__dirname, "../src/assets/primarchs");
-
-const API = "https://warhammer40k.fandom.com/api.php";
+// node scripts/fetch-primarchs.mjs [--refresh] [assets folder]
 
 const ENTRIES = [
   { id: "emperor",       legionNumber: null, legion: null,              title: "The Emperor of Mankind", page: "The_Emperor_of_Mankind" },
@@ -32,72 +27,10 @@ const ENTRIES = [
   { id: "alpharius",     legionNumber: "XX", legion: "Alpha Legion",    title: "Alpharius Omegon",       page: "Alpharius_Omegon" },
 ];
 
-function stripWikitext(s) {
-  let t = s;
-  // drop templates {{...}} including nested (repeat)
-  for (let i = 0; i < 8; i++) t = t.replace(/\{\{[^{}]*\}\}/g, "");
-  // drop file/image links [[File:...]] / [[Image:...]]
-  t = t.replace(/\[\[(?:File|Image):[^\]]*\]\]/gi, "");
-  // pipe links [[target|label]] -> label ; plain [[target]] -> target
-  t = t.replace(/\[\[([^\]|]+)\|([^\]]+)\]\]/g, "$2");
-  t = t.replace(/\[\[([^\]]+)\]\]/g, "$1");
-  // ref tags
-  t = t.replace(/<ref[^>]*\/>/g, "");
-  t = t.replace(/<ref[^>]*>[\s\S]*?<\/ref>/g, "");
-  // html tags
-  t = t.replace(/<[^>]+>/g, "");
-  // bold/italic markers
-  t = t.replace(/'{2,5}/g, "");
-  // tables
-  t = t.replace(/\{\|[\s\S]*?\|\}/g, "");
-  // headings kept as plain line
-  t = t.replace(/^=+\s*(.+?)\s*=+\s*$/gm, "\n## $1\n");
-  // collapse whitespace
-  t = t.replace(/\n{3,}/g, "\n\n").trim();
-  return t;
-}
-
-async function fetchPage(page) {
-  const url = `${API}?action=parse&page=${encodeURIComponent(page)}&format=json&prop=wikitext&redirects=1`;
-  const res = await fetch(url, { headers: { "User-Agent": "astropath-lore-fetch/1.0" } });
-  if (!res.ok) throw new Error(`HTTP ${res.status} for ${page}`);
-  const json = await res.json();
-  if (json.error) throw new Error(`API error for ${page}: ${json.error.info}`);
-  return json.parse?.wikitext?.["*"] ?? "";
-}
-
-const out = [];
 const REDACTED_LORE = "All records of this primarch and his Legion have been struck from Imperial history. Their names, deeds, and the fate of their gene-sons are known only to the Emperor and a handful of loyal primarchs, who have sworn never to speak of them. Fan speculation and scattered in-universe hints exist, but canonical details remain deliberately absent.";
 
-for (const e of ENTRIES) {
-  if (!e.page) {
-    out.push({ ...e, source: null, lore: REDACTED_LORE });
-    console.log(`static: ${e.title}`);
-    continue;
-  }
-  process.stdout.write(`fetching ${e.title}... `);
-  try {
-    const raw = await fetchPage(e.page);
-    const lore = polishLore(stripWikitext(raw));
-    out.push({ ...e, source: `https://warhammer40k.fandom.com/wiki/${e.page}`, lore });
-    console.log(`ok (${lore.length} chars)`);
-  } catch (err) {
-    console.log(`FAIL: ${err.message}`);
-    out.push({ ...e, source: `https://warhammer40k.fandom.com/wiki/${e.page}`, lore: "", error: err.message });
-  }
-  await new Promise(r => setTimeout(r, 400));
-}
-
-mkdirSync(OUT_DIR, { recursive: true });
-for (const p of out) {
-  const { lore, ...meta } = p;
-  writeFileSync(join(OUT_DIR, `${p.id}.json`), JSON.stringify(meta, null, 2) + "\n");
-  writeFileSync(join(OUT_DIR, `${p.id}.md`), (lore ?? "").replace(/\s+$/, "") + "\n");
-}
-writeFileSync(join(OUT_DIR, "index.json"), JSON.stringify({
-  fetchedAt: new Date().toISOString(),
-  source: "Warhammer 40k Fandom Wiki (CC-BY-SA)",
-  count: out.length,
-  order: out.map(p => p.id),
-}, null, 2) + "\n");
-console.log(`\nwrote ${out.length} .json + .md pairs + index.json to ${OUT_DIR}`);
+await completeArchive({
+  dir: join(assetsDir(), "primarchs"),
+  entries: ENTRIES.map((e) => (e.page ? e : { ...e, staticLore: REDACTED_LORE })),
+  files: folderFiles,
+});

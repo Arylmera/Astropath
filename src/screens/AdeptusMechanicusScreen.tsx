@@ -2,125 +2,12 @@ import { useState, useMemo } from 'react'
 import type { Forge } from '@/data/types'
 import type { MechEntry, MechCategory } from '@/data/types/MechEntry'
 import { TABS, type Tab } from '@/screens/mechTabs'
-
-// ---- MechanicalCog ---------------------------------------------------------
-
-interface CogProps {
-  teeth: number
-  outer: number
-  inner: number
-  small?: boolean
-  cogFill?: string
-  innerFill?: string
-}
-
-export function MechanicalCog({ teeth, outer, inner, small, cogFill, innerFill }: CogProps) {
-  const path: string[] = []
-  const step      = (Math.PI * 2) / teeth
-  const toothHalf = step * 0.26
-  const tipShrink = 0.35
-
-  for (let i = 0; i < teeth; i++) {
-    const a      = i * step - Math.PI / 2
-    const aBaseL = a - toothHalf
-    const aBaseR = a + toothHalf
-    const aTipL  = a - toothHalf * (1 - tipShrink)
-    const aTipR  = a + toothHalf * (1 - tipShrink)
-
-    const bl = [Math.cos(aBaseL) * inner, Math.sin(aBaseL) * inner]
-    const tl = [Math.cos(aTipL)  * outer, Math.sin(aTipL)  * outer]
-    const tr = [Math.cos(aTipR)  * outer, Math.sin(aTipR)  * outer]
-    const br = [Math.cos(aBaseR) * inner, Math.sin(aBaseR) * inner]
-
-    if (i === 0) path.push(`M${bl[0].toFixed(1)},${bl[1].toFixed(1)}`)
-    else         path.push(`L${bl[0].toFixed(1)},${bl[1].toFixed(1)}`)
-    path.push(`L${tl[0].toFixed(1)},${tl[1].toFixed(1)}`)
-    path.push(`L${tr[0].toFixed(1)},${tr[1].toFixed(1)}`)
-    path.push(`L${br[0].toFixed(1)},${br[1].toFixed(1)}`)
-
-    const nextBaseL = (i + 1) * step - Math.PI / 2 - toothHalf
-    const nx = Math.cos(nextBaseL) * inner
-    const ny = Math.sin(nextBaseL) * inner
-    path.push(`A${inner},${inner} 0 0 1 ${nx.toFixed(1)},${ny.toFixed(1)}`)
-  }
-  path.push('Z')
-
-  const fill = cogFill  ?? 'var(--mech-cog)'
-  const core = innerFill ?? 'var(--mech-cog-inner)'
-  const line = 'var(--mech-line)'
-
-  if (small) {
-    return (
-      <g>
-        <path d={path.join(' ')} fill={fill} stroke={line} strokeWidth="1" />
-        <circle r={outer * 0.55} fill={core} stroke={line} strokeWidth="0.75" />
-        <circle r={outer * 0.22} fill={line} />
-      </g>
-    )
-  }
-
-  const boltR  = inner * 0.78
-  const bolts  = 6
-  const spokes = 6
-  const hubR   = inner * 0.4
-
-  return (
-    <g>
-      <path d={path.join(' ')} fill={fill} stroke={line} strokeWidth="1.5" />
-      <circle r={inner}      fill="none" stroke={line} strokeWidth="0.5" opacity="0.5" />
-      <circle r={inner - 10} fill="none" stroke={line} strokeWidth="0.5" opacity="0.35" />
-
-      {Array.from({ length: bolts }, (_, i) => {
-        const a = (i / bolts) * Math.PI * 2 + Math.PI / bolts
-        const x = Math.cos(a) * boltR
-        const y = Math.sin(a) * boltR
-        return (
-          <g key={i}>
-            <circle cx={x} cy={y} r="9"   fill={core} stroke={line} strokeWidth="0.75" />
-            <circle cx={x} cy={y} r="3.5" fill={line} />
-            <line x1={x - 5} y1={y}     x2={x + 5} y2={y}     stroke={core} strokeWidth="1" />
-            <line x1={x}     y1={y - 5} x2={x}     y2={y + 5} stroke={core} strokeWidth="1" />
-          </g>
-        )
-      })}
-
-      <circle r={hubR + 18} fill={core} stroke={line} strokeWidth="0.75" />
-
-      {Array.from({ length: spokes }, (_, i) => {
-        const a  = (i / spokes) * Math.PI * 2
-        const x1 = Math.cos(a) * (hubR + 2)
-        const y1 = Math.sin(a) * (hubR + 2)
-        const x2 = Math.cos(a) * (hubR + 16)
-        const y2 = Math.sin(a) * (hubR + 16)
-        return <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke={line} strokeWidth="0.75" opacity="0.7" />
-      })}
-
-      <circle r={hubR}     fill="var(--mech-bg)" stroke={line} strokeWidth="1.2" />
-      <circle r={hubR - 6} fill="none"           stroke={line} strokeWidth="0.5" opacity="0.5" />
-
-      <g transform={`scale(${hubR / 52})`}>
-        <path d="M -30 -10 a 30 32 0 1 1 60 0 v 22 l -10 8 h -10 l -4 8 h -10 l -4 -8 h -10 l -10 -8 z"
-          fill="var(--mech-bg)" stroke={line} strokeWidth="1" />
-        <g transform="translate(-12 -4)">
-          <circle r="6"   fill={line} />
-          <circle r="2.2" fill="var(--mech-bg)" />
-          {Array.from({ length: 6 }, (_, k) => (
-            <rect key={k} x="-1.2" y="-7" width="2.4" height="2"
-              fill={line} transform={`rotate(${k * 60})`} />
-          ))}
-        </g>
-        <g transform="translate(12 -4)">
-          <circle r="5" fill={line} />
-          <circle r="2" fill="var(--mech-bg)" />
-        </g>
-        <path d="M -30 6 q -18 8 -22 28 M 30 6 q 18 8 22 28"
-          fill="none" stroke={line} strokeWidth="1" opacity="0.8" />
-        <circle cx="-50" cy="32" r="2" fill={line} />
-        <circle cx="50"  cy="32" r="2" fill={line} />
-      </g>
-    </g>
-  )
-}
+import { activatable } from '@/lib/activatable'
+import { useMediaQuery } from '@/hooks/useMediaQuery'
+import MechanicalCog from '@/components/mechanicus/MechanicalCog'
+import { mechEntryFields } from '@/components/mechanicus/mechEntryFields'
+import { chainLayout, ringLayout, type DiagramNode } from '@/components/mechanicus/diagramLayout'
+import { wrapLabel } from '@/components/mechanicus/wrapLabel'
 
 // ---- Tab config ------------------------------------------------------------
 
@@ -166,25 +53,8 @@ interface MechNode {
   name: string
   epithet: string
   sublabel: string
-  fields: [string, string][]
+  fields: { label: string; value: string }[]
   kicker: string
-}
-
-function entryFields(e: MechEntry): [string, string][] {
-  const pairs: [string, string][] = []
-  if (e.founded)    pairs.push(['Founded',    e.founded])
-  if (e.tier)       pairs.push(['Tier',       e.tier])
-  if (e.period)     pairs.push(['Period',     e.period])
-  if (e.homeworld)  pairs.push(['Homeworld',  e.homeworld])
-  if (e.allegiance) pairs.push(['Allegiance', e.allegiance])
-  if (e.aspect)     pairs.push(['Aspect',     e.aspect])
-  if (e.worship)    pairs.push(['Worship',    e.worship])
-  if (e.dogma)      pairs.push(['Dogma',      e.dogma])
-  if (e.colors)     pairs.push(['Colors',     e.colors])
-  if (e.strength)   pairs.push(['Strength',   e.strength])
-  if (e.specialty)  pairs.push(['Specialty',  e.specialty])
-  if (e.status)     pairs.push(['Status',     e.status])
-  return pairs
 }
 
 function forgeToNode(f: Forge): MechNode {
@@ -195,17 +65,17 @@ function forgeToNode(f: Forge): MechNode {
     sublabel: `SEG. ${f.segmentum.toUpperCase()}`,
     kicker: 'FORGE WORLD',
     fields: [
-      ['Titan Legion', f.titanLegion],
-      ['Primacy',      f.primacy],
-      ['Dogma',        f.dogma],
-      ['Segmentum',    f.segmentum],
+      { label: 'Titan Legion', value: f.titanLegion },
+      { label: 'Primacy',      value: f.primacy },
+      { label: 'Dogma',        value: f.dogma },
+      { label: 'Segmentum',    value: f.segmentum },
     ],
   }
 }
 
 function entryToNode(e: MechEntry, kicker: string): MechNode {
-  const fields = entryFields(e)
-  const sub    = fields[0]?.[1] ?? e.category
+  const fields = mechEntryFields(e)
+  const sub    = fields[0]?.value ?? e.category
   return {
     id: e.id,
     name: e.title,
@@ -214,6 +84,40 @@ function entryToNode(e: MechEntry, kicker: string): MechNode {
     kicker,
     fields: fields.slice(0, 4),
   }
+}
+
+// ---- Diagram labels ---------------------------------------------------------
+
+/** The name and the sublabel of a node. */
+function NodeLabel({ node, label }: { node: MechNode; label: DiagramNode['label'] }) {
+  const name     = wrapLabel(node.name.toUpperCase(), label.nameChars, 2)
+  const sublabel = wrapLabel(node.sublabel, label.sublabelChars, label.sublabelLines)
+  const lift = label.grows === 'up'   ? (name.length - 1) * 17 + (sublabel.length - 1) * 13
+             : label.grows === 'both' ? ((name.length - 1) * 17 + sublabel.length * 13 + 5) / 2
+             : 0
+
+  return (
+    <g transform={`translate(${label.x} ${label.y - lift})`} textAnchor={label.anchor} dominantBaseline="middle">
+      {name.map((line, i) => (
+        <text key={i} y={i * 17}
+          fontFamily="'Space Grotesk', sans-serif"
+          fontWeight="600" fontSize="15" letterSpacing="1"
+          fill="var(--mech-label)"
+        >
+          {line}
+        </text>
+      ))}
+      {sublabel.map((line, i) => (
+        <text key={i} y={name.length * 17 + 1 + i * 13}
+          fontFamily="'JetBrains Mono', monospace"
+          fontSize="10" letterSpacing="2"
+          fill="var(--mech-label-dim)"
+        >
+          {line}
+        </text>
+      ))}
+    </g>
+  )
 }
 
 // ---- AdeptusMechanicusScreen -----------------------------------------------
@@ -227,22 +131,19 @@ interface ArchiveProps {
 }
 
 export default function AdeptusMechanicusScreen({ forges, entries, onOpen, tab, onTabChange }: ArchiveProps) {
-  const [hoverId, setHover] = useState<string | null>(null)
+  const [activeId, setActive] = useState<string | null>(null)
+  const touch = useMediaQuery('(hover: none)')
+  const phone = useMediaQuery('(max-width: 720px)')
 
   const nodes = useMemo<MechNode[]>(() => {
     if (tab === 'Forge Worlds') return forges.map(forgeToNode)
     return entries[tab].map(e => entryToNode(e, tab.toUpperCase()))
   }, [tab, forges, entries])
 
-  const hovered = useMemo(() => nodes.find(node => node.id === hoverId) ?? null, [hoverId, nodes])
+  // The last node stays active, so the pointer and Tab can reach the panel. A finger cannot hover: it starts on the first.
+  const active = nodes.find(node => node.id === activeId) ?? (touch ? nodes[0] : null)
 
-  const n = nodes.length
-  const R = 310
-
-  const positions = useMemo(() => nodes.map((node, i) => {
-    const a = (i / Math.max(n, 1)) * Math.PI * 2 - Math.PI / 2
-    return { id: node.id, x: Math.cos(a) * R, y: Math.sin(a) * R, a }
-  }), [nodes, n])
+  const layout = useMemo(() => (phone ? chainLayout : ringLayout)(nodes.length), [phone, nodes.length])
 
   const meta = TAB_META[tab]
 
@@ -270,7 +171,7 @@ export default function AdeptusMechanicusScreen({ forges, entries, onOpen, tab, 
       </nav>
 
       <div className="mech-stage">
-          <svg className="mech-diagram" viewBox="-500 -450 1000 900" preserveAspectRatio="xMidYMid meet">
+          <svg className="mech-diagram" viewBox={layout.viewBox} preserveAspectRatio="xMidYMid meet">
             <defs>
               <radialGradient id="mech-bg" cx="50%" cy="50%" r="50%">
                 <stop offset="0"   stopColor="var(--mech-glow)" stopOpacity="1" />
@@ -282,88 +183,61 @@ export default function AdeptusMechanicusScreen({ forges, entries, onOpen, tab, 
               </pattern>
             </defs>
 
-            <circle r="380" fill="url(#mech-bg)" />
-            <circle r="360" fill="none" stroke="var(--mech-line)" strokeWidth="0.5" opacity="0.25" strokeDasharray="2 6" />
-            <circle r="340" fill="none" stroke="var(--mech-line)" strokeWidth="0.5" opacity="0.35" />
-            <circle r="310" fill="none" stroke="var(--mech-line)" strokeWidth="0.5" opacity="0.35" />
-            <circle r="240" fill="none" stroke="var(--mech-line)" strokeWidth="0.5" opacity="0.25" strokeDasharray="1 4" />
-
-            {Array.from({ length: n }, (_, i) => {
-              const a = (i / n) * Math.PI * 2 - Math.PI / 2
-              return (
-                <line key={i}
-                  x1={Math.cos(a) * 160} y1={Math.sin(a) * 160}
-                  x2={Math.cos(a) * 310} y2={Math.sin(a) * 310}
-                  stroke="var(--mech-line)" strokeWidth="0.5" opacity="0.35" />
-              )
-            })}
-
-            <g className="mech-cog-center">
-              <MechanicalCog teeth={24} outer={170} inner={148} />
+            <g transform={`translate(${layout.core.x} ${layout.core.y}) scale(${layout.core.scale})`}>
+              <circle r="380" fill="url(#mech-bg)" />
+              <circle r="360" fill="none" stroke="var(--mech-line)" strokeWidth="0.5" opacity="0.25" strokeDasharray="2 6" />
+              <circle r="340" fill="none" stroke="var(--mech-line)" strokeWidth="0.5" opacity="0.35" />
+              <circle r="310" fill="none" stroke="var(--mech-line)" strokeWidth="0.5" opacity="0.35" />
+              <circle r="240" fill="none" stroke="var(--mech-line)" strokeWidth="0.5" opacity="0.25" strokeDasharray="1 4" />
             </g>
 
-            {positions.map((pos, i) => {
-              const node    = nodes[i]
-              const isHover = hoverId === node.id
+            {layout.nodes.map(({ x, y, from }, i) => (
+              <line key={i} x1={from.x} y1={from.y} x2={x} y2={y} stroke="var(--mech-line)" strokeWidth="0.5" opacity="0.35" />
+            ))}
+
+            <g transform={`translate(${layout.core.x} ${layout.core.y}) scale(${layout.core.scale})`}>
+              <g className="mech-cog-center">
+                <MechanicalCog teeth={24} outer={170} inner={148} />
+              </g>
+            </g>
+
+            {layout.nodes.map(({ x, y, spur, label }, i) => {
+              const node     = nodes[i]
+              const isActive = active === node
               return (
                 <g key={node.id}
-                  className={`mech-node ${isHover ? 'hover' : ''}`}
-                  transform={`translate(${pos.x} ${pos.y})`}
-                  role="button"
-                  tabIndex={0}
-                  onMouseEnter={() => setHover(node.id)}
-                  onMouseLeave={() => setHover(h => h === node.id ? null : h)}
-                  onFocus={() => setHover(node.id)}
-                  onBlur={() => setHover(h => h === node.id ? null : h)}
-                  onClick={() => onOpen(node.id)}
-                  onKeyDown={e => e.key === 'Enter' && onOpen(node.id)}
+                  className={`mech-node ${isActive ? 'active' : ''}`}
+                  transform={`translate(${x} ${y})`}
+                  {...activatable(() => onOpen(node.id))}
+                  onMouseEnter={() => setActive(node.id)}
+                  onFocus={() => setActive(node.id)}
                 >
                   <circle r="36" fill="none" stroke="var(--mech-line)" strokeWidth="0.5" opacity="0.5" />
                   <circle r="40" fill="rgba(0,0,0,0.001)" />
                   <MechanicalCog teeth={10} outer={22} inner={18} small
-                    cogFill={isHover ? 'var(--mech-line)' : 'var(--mech-cog)'}
-                    innerFill={isHover ? 'var(--mech-cog-inner)' : 'var(--mech-bg)'} />
-                  <line x1="0" y1="0"
-                    x2={Math.cos(pos.a) * 56} y2={Math.sin(pos.a) * 56}
+                    cogFill={isActive ? 'var(--mech-line)' : 'var(--mech-cog)'}
+                    innerFill={isActive ? 'var(--mech-cog-inner)' : 'var(--mech-bg)'} />
+                  <line x1="0" y1="0" x2={spur.x} y2={spur.y}
                     stroke="var(--mech-line)" strokeWidth="0.5" opacity="0.7" />
-                  <g transform={`translate(${Math.cos(pos.a) * 70} ${Math.sin(pos.a) * 70})`}>
-                    <text
-                      textAnchor={Math.cos(pos.a) > 0.2 ? 'start' : Math.cos(pos.a) < -0.2 ? 'end' : 'middle'}
-                      dominantBaseline="middle"
-                      fontFamily="'Space Grotesk', sans-serif"
-                      fontWeight="600" fontSize="15" letterSpacing="1"
-                      fill="var(--mech-label)"
-                    >
-                      {node.name.toUpperCase()}
-                    </text>
-                    <text
-                      textAnchor={Math.cos(pos.a) > 0.2 ? 'start' : Math.cos(pos.a) < -0.2 ? 'end' : 'middle'}
-                      dominantBaseline="middle" dy="18"
-                      fontFamily="'JetBrains Mono', monospace"
-                      fontSize="10" letterSpacing="2"
-                      fill="var(--mech-label-dim)"
-                    >
-                      {node.sublabel}
-                    </text>
-                  </g>
+                  <NodeLabel node={node} label={label} />
                 </g>
               )
             })}
           </svg>
 
-          {hovered && (
-            <div className="mech-focus show">
-              <div className="mech-focus-kicker">{hovered.kicker}</div>
-              <h2>{hovered.name}</h2>
-              <p className="mech-focus-epithet">"{hovered.epithet}"</p>
-              {hovered.fields.length > 0 && (
+          {active && (
+            <div className="mech-focus">
+              <div className="mech-focus-kicker">{active.kicker}</div>
+              <h2>{active.name}</h2>
+              <p className="mech-focus-epithet">"{active.epithet}"</p>
+              {active.fields.length > 0 && (
                 <div className="mech-focus-grid">
-                  {hovered.fields.map(([k, v]) => (
-                    <div key={k}><span>{k}</span><b>{v}</b></div>
+                  {active.fields.map(({ label, value }) => (
+                    <div key={label}><span>{label}</span><b>{value}</b></div>
                   ))}
                 </div>
               )}
-              <button className="mech-focus-open" onClick={() => onOpen(hovered.id)}>
+              <button className="mech-focus-open" onClick={() => onOpen(active.id)}>
                 Open Schematic ↗
               </button>
             </div>

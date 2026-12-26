@@ -24,7 +24,7 @@ export function polishLore(input) {
   t = t.replace(CITATION_MARKERS, "");
 
   // Lines that became just brackets/pipes after stripping
-  t = t.replace(/^\s*[\[\]|]+\s*$/gm, "");
+  t = t.replace(/^\s*[[\]|]+\s*$/gm, "");
   // Leading orphan pipe on a line ("| foo" → "foo")
   t = t.replace(/^\s*\|\s*/gm, "");
 
@@ -40,12 +40,4 @@ export function polishLore(input) {
   t = t.replace(/(## [^\n]+)\n([^\n#])/g, "$1\n\n$2");
 
   return t.trim();
-}
-
-// Given a parsed JSON object shaped like { lore: string, ... }, return a
-// new object with `lore` polished. Leaves all other fields untouched.
-export function polishLoreEntry(entry) {
-  if (!entry || typeof entry !== "object") return entry;
-  if (typeof entry.lore !== "string") return entry;
-  return { ...entry, lore: polishLore(entry.lore) };
 }

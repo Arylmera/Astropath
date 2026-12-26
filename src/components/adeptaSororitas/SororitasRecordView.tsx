@@ -1,28 +1,28 @@
-import type { Entry } from '@/lib/datasets'
+import type { SororitasEntry } from '@/data/sororitasEntries'
 import { formatFileId } from '@/lib/lexicon'
-import { createArchiveView } from '@/components/shared/createArchiveView'
+import ArchiveLoreView from '@/components/shared/ArchiveLoreView'
 
 interface Props {
-  entry: Entry
+  entry: SororitasEntry
   onBack: () => void
   backLabel?: string
   footerBackLabel?: string
 }
 
-const PresetView = createArchiveView({
-  datasetKey: 'sororitas',
-  archiveLabel: 'Sororitas Archive',
-  numeralClass: 'order-roman',
-  backLabel: 'Back to archive',
-  footerBackLabel: 'Sororitas archive',
-})
-
-export default function SororitasRecordView({ entry, onBack, backLabel, footerBackLabel }: Props) {
+export default function SororitasRecordView({
+  entry,
+  onBack,
+  backLabel = 'Back to archive',
+  footerBackLabel = 'Sororitas archive lexicon',
+}: Props) {
   return (
-    <PresetView
+    <ArchiveLoreView
+      datasetKey="sororitas"
+      archiveLabel="Sororitas Archive"
+      numeralClass="order-roman"
       id={entry.id}
-      {...(backLabel ? { backLabel } : {})}
-      {...(footerBackLabel ? { footerBackLabel } : {})}
+      backLabel={backLabel}
+      footerBackLabel={footerBackLabel}
       filename={`FILE-${formatFileId(entry.id)}`}
       title={entry.title}
       epithet={entry.page.replace(/_/g, ' ')}

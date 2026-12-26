@@ -1,0 +1,48 @@
+import { inIndexOrder } from './inIndexOrder'
+import { initials } from '@/lib/lexicon'
+import sororitasIndex from '../assets/sororitas/index.json'
+
+type RawEntry = {
+  id: string
+  title: string
+  page: string
+  source: string
+  icon?: string | null
+  matriarch?: string | null
+  epithet?: string | null
+  dogma?: string | null
+  glass?: [string, string, string] | null
+  category?: string | null
+}
+
+export type SororitasEntry = RawEntry & {
+  badge: string
+  subtitle: string
+  portrait: string | null
+}
+
+const sororitasModules = import.meta.glob<RawEntry>(
+  '../assets/sororitas/*.json',
+  { eager: true, import: 'default' },
+)
+
+const portraitUrls = import.meta.glob<string>(
+  '../assets/sororitas/*/portrait.{jpg,jpeg,png,webp,gif,svg}',
+  { eager: true, query: '?url', import: 'default' },
+)
+
+const portraitById = new Map<string, string>(
+  Object.entries(portraitUrls).flatMap(([path, url]) => {
+    const m = path.match(/\/sororitas\/([^/]+)\/portrait\./)
+    return m ? [[m[1], url] as const] : []
+  }),
+)
+
+/** Every Sororitas record, in index order: orders, saints, ranks and sisterhoods. */
+export const sororitasEntries: SororitasEntry[] = inIndexOrder(sororitasModules, sororitasIndex.order)
+  .map((e) => ({
+    ...e,
+    badge: initials(e.title),
+    subtitle: e.category ?? 'Adepta Sororitas',
+    portrait: portraitById.get(e.id) ?? null,
+  }))

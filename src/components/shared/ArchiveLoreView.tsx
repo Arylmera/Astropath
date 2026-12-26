@@ -1,117 +1,32 @@
-import { useEffect, useSyncExternalStore, type ReactNode } from 'react'
-import { loadLore, type DatasetKey } from '@/lib/datasets'
+import type { ReactNode } from 'react'
+import { useLoreDocument, type LoreDocument } from '@/hooks/useLoreDocument'
+import { useMediaQuery } from '@/hooks/useMediaQuery'
+import type { DatasetKey } from '@/lib/lore'
 
-interface LoreSection {
-  title: string | null
-  paragraphs: string[]
-}
-
-interface LoreState {
-  status: 'idle' | 'loading' | 'ready' | 'error'
-  sections?: LoreSection[]
-  error?: string
-}
-
-const IDLE: LoreState = { status: 'idle' }
-const _loreCache: Record<string, LoreState> = {}
-const _listeners = new Set<() => void>()
-
-function subscribeLore(fn: () => void) {
-  _listeners.add(fn)
-  return () => { _listeners.delete(fn) }
-}
-
-function setLore(key: string, state: LoreState) {
-  _loreCache[key] = state
-  _listeners.forEach(fn => fn())
-}
-
-function cleanLoreLine(s: string): string {
-  return s
-    .replace(/\[https?:\/\/[^\s\]]+\s+([^\]]+)\]/g, '$1')
-    .replace(/\[\[([^\]|]+\|)?([^\]]+)\]\]/g, '$2')
-    .replace(/<[^>]+>/g, '')
-    .replace(/\{\{[^}]*\}\}/g, '')
-    .trim()
-}
-
-function parseLoreMarkdown(md: string): LoreSection[] {
-  const lines = md.split(/\r?\n/)
-  const sections: LoreSection[] = []
-  let current: LoreSection = { title: null, paragraphs: [] }
-  let buf: string[] = []
-
-  const flushPara = () => {
-    const joined = buf.join(' ').trim()
-    buf = []
-    if (!joined) return
-    const cleaned = cleanLoreLine(joined)
-    if (!cleaned) return
-    if (/^,\s/.test(cleaned)) return
-    if (/^Note:\s/i.test(cleaned)) return
-    current.paragraphs.push(cleaned)
-  }
-
-  const flushSection = () => {
-    flushPara()
-    if (current.title !== null || current.paragraphs.length) {
-      sections.push(current)
-    }
-    current = { title: null, paragraphs: [] }
-  }
-
-  for (const raw of lines) {
-    const line = raw.trimEnd()
-    if (/^##\s+/.test(line)) {
-      flushSection()
-      current.title = line.replace(/^##\s+/, '').trim()
-    } else if (line === '') {
-      flushPara()
-    } else {
-      buf.push(line)
-    }
-  }
-  flushSection()
-  return sections
-}
-
-function useLoreDocument(datasetKey: DatasetKey, id: string | null): LoreState {
-  const cacheKey = id ? `${datasetKey}:${id}` : null
-  const state = useSyncExternalStore(
-    subscribeLore,
-    () => (cacheKey && _loreCache[cacheKey]) || IDLE
-  )
-  useEffect(() => {
-    // Cache is shared, so an entry that already exists is loading or settled elsewhere.
-    if (!cacheKey || !id || _loreCache[cacheKey]) return
-    setLore(cacheKey, { status: 'loading' })
-    loadLore(datasetKey, id)
-      .then(text => setLore(cacheKey, { status: 'ready', sections: parseLoreMarkdown(text) }))
-      .catch(err => setLore(cacheKey, { status: 'error', error: String(err) }))
-  }, [cacheKey, datasetKey, id])
-  return state
-}
-
+/** With its position, because a record can use a title twice. */
 function sectionId(title: string | null, idx: number): string {
-  return 'sec-' + (title
-    ? title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
-    : `intro-${idx}`)
+  const slug = (title ?? 'intro').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+  return `sec-${idx}-${slug}`
 }
 
-interface LoreDocumentProps {
-  datasetKey: DatasetKey
-  id: string
+function scrollToSection(anchor: string) {
+  const lessMotion = matchMedia('(prefers-reduced-motion: reduce)').matches
+  document.getElementById(anchor)?.scrollIntoView({ behavior: lessMotion ? 'auto' : 'smooth', block: 'start' })
 }
 
-function LoreDocument({ datasetKey, id }: LoreDocumentProps) {
-  const doc = useLoreDocument(datasetKey, id)
-  if (doc.status === 'loading' || doc.status === 'idle') {
+function LoreArticle({ doc }: { doc: LoreDocument }) {
+  if (doc.status === 'loading') {
     return <div className="lore-doc-state">Retrieving archive record…</div>
   }
   if (doc.status === 'error') {
-    return <div className="lore-doc-state">Record unavailable.</div>
+    return (
+      <div className="lore-doc-state">
+        <p>Record unavailable.</p>
+        <button className="back-btn" onClick={doc.retry}>Try again</button>
+      </div>
+    )
   }
-  if (!doc.sections || doc.sections.length === 0) {
+  if (doc.sections.length === 0) {
     return <div className="lore-doc-state">No record on file.</div>
   }
   return (
@@ -125,7 +40,12 @@ function LoreDocument({ datasetKey, id }: LoreDocumentProps) {
               <span className="lore-doc-h-txt">{s.title}</span>
             </h3>
           )}
-          {s.paragraphs.map((p, j) => <p key={j}>{p}</p>)}
+          {s.paragraphs.map((p, j) => {
+            if (typeof p === 'string') return <p key={j}>{p}</p>
+            const List = Array.isArray(p) ? 'ul' : 'ol'
+            const items = Array.isArray(p) ? p : p.numbered
+            return <List key={j}>{items.map((item, k) => <li key={k}>{item}</li>)}</List>
+          })}
         </section>
       ))}
     </div>
@@ -173,12 +93,14 @@ export default function ArchiveLoreView({
   footerBackLabel,
 }: ArchiveLoreViewProps) {
   const doc = useLoreDocument(datasetKey, id)
+  // Above 960px the text has its own scroll bar (see .lore-article), so the keyboard must reach it.
+  const textScrolls = useMediaQuery('(min-width: 961px)')
 
-  const passages     = doc.status === 'ready' ? doc.sections!.reduce((n, s) => n + s.paragraphs.length, 0) : null
-  const sectionCount = doc.status === 'ready' ? doc.sections!.filter(s => s.title).length : null
-  const titledSections = doc.status === 'ready'
-    ? doc.sections!.map((s, i) => ({ ...s, idx: i, anchor: sectionId(s.title, i) })).filter(s => s.title)
-    : []
+  const sections       = doc.status === 'ready' ? doc.sections : null
+  const passages       = sections?.reduce((n, s) => n + s.paragraphs.length, 0)
+  const titledSections = (sections ?? [])
+    .map((s, i) => ({ title: s.title, anchor: sectionId(s.title, i) }))
+    .filter(s => s.title)
 
   return (
     <div className="view">
@@ -225,7 +147,7 @@ export default function ArchiveLoreView({
               <div key={i}><dt>{f.label}</dt><dd>{f.value}</dd></div>
             ))}
             <div><dt>Passages</dt><dd>{passages ?? '—'}</dd></div>
-            <div><dt>Sections</dt><dd>{sectionCount ?? '—'}</dd></div>
+            <div><dt>Sections</dt><dd>{sections ? titledSections.length : '—'}</dd></div>
           </dl>
         </header>
 
@@ -240,7 +162,7 @@ export default function ArchiveLoreView({
                       href={`#${s.anchor}`}
                       onClick={e => {
                         e.preventDefault()
-                        document.getElementById(s.anchor)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                        scrollToSection(s.anchor)
                       }}
                     >
                       <span className="lore-toc-num">§{String(i + 1).padStart(2, '0')}</span>
@@ -254,12 +176,12 @@ export default function ArchiveLoreView({
             )}
           </aside>
 
-          <article className="lore-article">
+          <article className="lore-article" tabIndex={textScrolls ? 0 : undefined} aria-label={title}>
             <div className="lore-article-meta">
               <span>SOURCE · Warhammer 40k Fandom · CC-BY-SA</span>
               <span>{filename}</span>
             </div>
-            <LoreDocument datasetKey={datasetKey} id={id} />
+            <LoreArticle doc={doc} />
             <footer className="lore-end">
               <span className="lore-end-rule" />
               <span className="lore-end-stamp">End of Record</span>
@@ -267,7 +189,7 @@ export default function ArchiveLoreView({
             </footer>
             <div className="lore-article-back">
               <button className="back-btn" onClick={onBack}>
-                ← Return to {footerBackLabel ?? title} lexicon
+                ← Return to {footerBackLabel ?? `${title} lexicon`}
               </button>
             </div>
           </article>

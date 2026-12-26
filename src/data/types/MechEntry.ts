@@ -2,7 +2,7 @@ export type MechCategory = 'Organisation' | 'Theology' | 'Rank' | 'Character' | 
 
 export interface MechEntry {
   id: string
-  category: string
+  category: MechCategory
   title: string
   epithet: string
   lore: string[]

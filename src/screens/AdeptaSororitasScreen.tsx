@@ -1,6 +1,7 @@
 import { Fragment } from 'react'
 import type { CSSProperties } from 'react'
-import type { Entry } from '@/lib/datasets'
+import type { SororitasEntry } from '@/data/sororitasEntries'
+import { activatable } from '@/lib/activatable'
 import StainedGlass from '@/components/adeptaSororitas/StainedGlass'
 import {
   CATEGORY_ORDER,
@@ -11,12 +12,12 @@ import {
 } from '@/components/adeptaSororitas/SororitasArchive.config'
 
 interface Props {
-  entries: Entry[]
+  entries: SororitasEntry[]
   onOpen: (id: string) => void
 }
 
-function groupEntries(entries: Entry[]) {
-  const grouped = new Map<string, Entry[]>()
+function groupEntries(entries: SororitasEntry[]) {
+  const grouped = new Map<string, SororitasEntry[]>()
 
   for (const entry of entries) {
     const category = entry.category ?? 'related'
@@ -82,10 +83,7 @@ export default function AdeptaSororitasScreen({ entries, onOpen }: Props) {
                       '--glass-c': stroke,
                       '--stagger': Math.min(index, 8),
                     } as CSSProperties}
-                    onClick={() => onOpen(entry.id)}
-                    role="button"
-                    tabIndex={0}
-                    onKeyDown={(e) => e.key === 'Enter' && onOpen(entry.id)}
+                    {...activatable(() => onOpen(entry.id))}
                   >
                     <div className="sor-panel-glass">
                       {entry.icon && entry.glass ? (

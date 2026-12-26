@@ -9,7 +9,6 @@ interface Chip {
 }
 
 interface LexiconProps {
-  variant: 'primarch' | 'forge' | 'order' | 'emperor'
   portrait: ReactNode
   portraitClass?: string
   meta: [string, string, string]
@@ -26,20 +25,12 @@ interface LexiconProps {
   children?: ReactNode
 }
 
-const VARIANT_CLASS: Record<LexiconProps['variant'], string> = {
-  emperor: 'emperor-lexicon',
-  forge:   'forge-lexicon',
-  order:   'order-lexicon',
-  primarch: '',
-}
-
 export default function Lexicon({
-  variant, portrait, portraitClass, meta, roman, romanClass,
+  portrait, portraitClass, meta, roman, romanClass,
   backLabel, onBack, kicker, name, epithet, chips, lore, loreLabel, children,
 }: LexiconProps) {
-  const variantCls = VARIANT_CLASS[variant]
   return (
-    <div className={`view lexicon${variantCls ? ` ${variantCls}` : ''}`}>
+    <div className="view lexicon">
       <div className="lexicon-hero">
         <div className={`lexicon-portrait${portraitClass ? ` ${portraitClass}` : ''}`}>
           {portrait}

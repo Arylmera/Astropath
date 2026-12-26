@@ -5,9 +5,14 @@
     <link rel="icon" type="image/svg+xml" href="/galaxy-4.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Astropath</title>
+    <script>
+      // The stored theme, before the first paint. App.tsx checks and sets it again.
+      try { document.documentElement.dataset.theme = localStorage.getItem('astropath.theme') ?? 'void' } catch { /* storage is blocked */ }
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+    <!-- Loaded as a print sheet first, so a slow font host cannot hold back the page. -->
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
   </head>
   <body>
     <div id="root"></div>

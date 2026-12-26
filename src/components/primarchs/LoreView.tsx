@@ -1,25 +1,22 @@
 import type { Primarch } from '@/data/types'
-import { allegianceClass, formatFileId } from '@/lib/lexicon'
-import { createArchiveView } from '@/components/shared/createArchiveView'
+import { allegianceClass, formatFileId, withoutArticle } from '@/lib/lexicon'
+import ArchiveLoreView from '@/components/shared/ArchiveLoreView'
 
 interface Props {
   primarch: Primarch
   onBack: () => void
 }
 
-const PresetView = createArchiveView({
-  datasetKey: 'primarchs',
-  archiveLabel: 'Segmentum Solar',
-  classification: 'Classified · Vermilion',
-  backLabel: 'Back to lexicon',
-})
-
 export default function LoreView({ primarch, onBack }: Props) {
   const metaLabel  = primarch.isEmperor ? 'EMPEROR' : 'PRIMARCH'
   const loyalClass = allegianceClass(primarch.allegiance)
 
   return (
-    <PresetView
+    <ArchiveLoreView
+      datasetKey="primarchs"
+      archiveLabel="Segmentum Solar"
+      classification="Classified · Vermilion"
+      backLabel="Back to lexicon"
       id={primarch.id}
       filename={`FILE-${primarch.num}-${formatFileId(primarch.id)}`}
       title={primarch.name}
@@ -37,7 +34,7 @@ export default function LoreView({ primarch, onBack }: Props) {
       ]}
       image={primarch.portrait}
       onBack={onBack}
-      footerBackLabel={primarch.name.replace(/^The\s+/, '')}
+      footerBackLabel={`${withoutArticle(primarch.name)} lexicon`}
     />
   )
 }

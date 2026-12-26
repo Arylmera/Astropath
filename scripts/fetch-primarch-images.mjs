@@ -1,11 +1,10 @@
-import { writeFileSync, mkdirSync } from "node:fs";
-import { dirname, resolve, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { mkdirSync, readdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { API, assetsDir, pause } from "./lib/archive.mjs";
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
-const OUT_DIR = resolve(__dirname, "../src/assets/primarchs/assets");
-
-const API = "https://warhammer40k.fandom.com/api.php";
+// node scripts/fetch-primarch-images.mjs [assets folder]
+// Fetches the portraits that are missing. To replace one, delete it first.
+const OUT_DIR = join(assetsDir(), "primarchs");
 
 const ENTRIES = [
   { id: "emperor",       page: "The_Emperor_of_Mankind" },
@@ -54,18 +53,20 @@ async function download(url, destPath) {
   return buf.length;
 }
 
-mkdirSync(OUT_DIR, { recursive: true });
-
 for (const e of ENTRIES) {
   process.stdout.write(`${e.id}... `);
+  const dir = join(OUT_DIR, e.id);
+  mkdirSync(dir, { recursive: true });
+  if (readdirSync(dir).some((name) => name.startsWith("portrait."))) {
+    console.log("kept");
+    continue;
+  }
   try {
     const imageUrl = await getPageImage(e.page);
     if (!imageUrl) {
       console.log("no image");
       continue;
     }
-    const dir = join(OUT_DIR, e.id);
-    mkdirSync(dir, { recursive: true });
     const ext = extFromUrl(imageUrl);
     const dest = join(dir, `portrait.${ext}`);
     const size = await download(imageUrl, dest);
@@ -73,5 +74,5 @@ for (const e of ENTRIES) {
   } catch (err) {
     console.log(`FAIL: ${err.message}`);
   }
-  await new Promise((r) => setTimeout(r, 400));
+  await pause(400);
 }

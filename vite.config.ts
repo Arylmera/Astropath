@@ -1,4 +1,4 @@
-import { defineConfig } from 'vite'
+import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
 import path from 'node:path'
 
@@ -27,5 +27,9 @@ export default defineConfig({
   server: {
     host: true,
     port: 5173,
+  },
+  test: {
+    // Only this checkout: the default pattern also finds nested git worktrees.
+    include: ['tests/*.test.mjs'],
   },
 })

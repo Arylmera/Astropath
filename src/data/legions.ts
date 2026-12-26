@@ -1,5 +1,6 @@
 import type { Allegiance } from './types/Allegiance'
-import type { Legion } from './types'
+import type { Chapter, Legion } from './types'
+import { inIndexOrder } from './inIndexOrder'
 import spaceMarinesIndex from '../assets/space-marines/index.json'
 
 type RawLegion = {
@@ -27,21 +28,18 @@ const modules = import.meta.glob<RawLegion>(
   { eager: true, import: 'default' },
 )
 
-const byId = new Map<string, RawLegion>()
-for (const [path, mod] of Object.entries(modules)) {
-  if (path.endsWith('/index.json')) continue
-  byId.set(mod.id, mod)
-}
+type LegionRecord = RawLegion & Required<Pick<RawLegion, 'primarchId' | 'lore'>>
 
-const legions: Legion[] = spaceMarinesIndex.order
-  .map(id => byId.get(id))
-  .filter((m): m is RawLegion => Boolean(m) && Boolean(m!.primarchId) && Boolean(m!.lore))
+const records = inIndexOrder(modules, spaceMarinesIndex.order)
+
+const legions: Legion[] = records
+  .filter((m): m is LegionRecord => Boolean(m.primarchId && m.lore))
   .map(m => ({
     id:         m.id,
     num:        m.legionNumber ?? '—',
     name:       m.name ?? m.title,
     motto:      m.motto ?? m.battleCry ?? '',
-    primarchId: m.primarchId!,
+    primarchId: m.primarchId,
     primarch:   m.primarch ?? '',
     homeworld:  m.homeworld,
     allegiance: m.allegiance,
@@ -50,7 +48,20 @@ const legions: Legion[] = spaceMarinesIndex.order
     strength:   m.strength ?? '',
     ...(m.source ? { source: m.source } : {}),
     ...(m.image  ? { image:  m.image  } : {}),
-    lore:       m.lore!,
+    lore:       m.lore,
+  }))
+
+// The later chapters have no primarch of their own, so no Legion file.
+export const chapters: Chapter[] = records
+  .filter(m => !m.primarchId)
+  .map(m => ({
+    id:         m.id,
+    name:       m.name ?? m.title,
+    // The source writes an unknown battle cry in French.
+    battleCry:  m.battleCry === 'Inconnu' ? '' : m.battleCry ?? '',
+    primarch:   m.primarch ?? 'Unknown',
+    founding:   m.founding,
+    allegiance: m.allegiance,
   }))
 
 export default legions
