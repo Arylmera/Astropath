@@ -3,10 +3,10 @@ import { useLoreDocument, type LoreDocument } from '@/hooks/useLoreDocument'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import type { DatasetKey } from '@/lib/lore'
 
+/** With its position, because a record can use a title twice. */
 function sectionId(title: string | null, idx: number): string {
-  return 'sec-' + (title
-    ? title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
-    : `intro-${idx}`)
+  const slug = (title ?? 'intro').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+  return `sec-${idx}-${slug}`
 }
 
 function scrollToSection(anchor: string) {

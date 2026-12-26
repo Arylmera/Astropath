@@ -190,6 +190,16 @@ describe('lore records', () => {
     assert.equal(manifest('Passages'), String(lines('.lore-doc p, .lore-doc ul').length))
   })
 
+  it('leads each line of the contents list to its own section, also when a title comes twice', async () => {
+    open('lore', 'angron')
+    await loaded()
+    const titles = lines('.lore-toc-name')
+    assert.ok(new Set(titles).size < titles.length)
+    const targets = [...document.querySelectorAll('.lore-toc-list a')].map((link) => document.getElementById(link.getAttribute('href').slice(1)))
+    assert.equal(new Set(targets).size, titles.length)
+    assert.deepEqual(targets.map((section) => section.querySelector('.lore-doc-h-txt').textContent), titles)
+  })
+
   it.each([[true, 0], [false, -1]])('has a tab stop on the text when it has its own scroll bar (wide screen: %s)', async (wide, tabIndex) => {
     stubMedia(wide && '(min-width: 961px)')
     open('lore', 'horus')
