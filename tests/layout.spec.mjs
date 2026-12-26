@@ -168,6 +168,13 @@ for (const width of [320, 360, 390, 721, 768, 1024]) {
   })
 }
 
+test('the galaxy map takes the free height of a tall window', async ({ page, open }) => {
+  await page.setViewportSize({ width: 2560, height: 1440 })
+  await open('galaxy')
+  const map = await page.locator('.galaxy-stage').boundingBox()
+  expect(map.y + map.height).toBeGreaterThan(1440 - 130 - 1)
+})
+
 test('no name of the galaxy map runs into the dot of another primarch', async ({ page, open }) => {
   await open('galaxy')
   const hits = await page.evaluate(() => {

@@ -44,82 +44,84 @@ export default function PrimarchsScreen({ primarchs: allPrimarchs, chapters, onO
   const traitorCount = primarchs.filter(p => p.allegiance === 'Traitor').length
 
   return (
-    <div className="galaxy">
-      <header className="galaxy-header">
-        <div>
-          <h1 className="galaxy-title">
-            The Twenty<br /><em>Primarchs</em>
-          </h1>
-        </div>
-        <p className="galaxy-sub">
-          A navigational chart of the Emperor's gene-sons — their worlds, their Legions, and the paths they took into history.
-        </p>
-        <div className="galaxy-stats">
+    <div>
+      <div className="galaxy">
+        <header className="galaxy-header">
           <div>
-            <div className="value">{primarchs.length}</div>
-            <div className="label">On record</div>
+            <h1 className="galaxy-title">
+              The Twenty<br /><em>Primarchs</em>
+            </h1>
           </div>
-          <div>
-            <div className="value" style={{ color: 'var(--loyal)' }}>{loyalCount}</div>
-            <div className="label">Loyalist</div>
+          <p className="galaxy-sub">
+            A navigational chart of the Emperor's gene-sons — their worlds, their Legions, and the paths they took into history.
+          </p>
+          <div className="galaxy-stats">
+            <div>
+              <div className="value">{primarchs.length}</div>
+              <div className="label">On record</div>
+            </div>
+            <div>
+              <div className="value" style={{ color: 'var(--loyal)' }}>{loyalCount}</div>
+              <div className="label">Loyalist</div>
+            </div>
+            <div>
+              <div className="value" style={{ color: 'var(--traitor)' }}>{traitorCount}</div>
+              <div className="label">Traitor</div>
+            </div>
           </div>
-          <div>
-            <div className="value" style={{ color: 'var(--traitor)' }}>{traitorCount}</div>
-            <div className="label">Traitor</div>
+        </header>
+
+        <div className="galaxy-stage">
+          <svg viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="xMidYMid meet">
+            {STARS.map((s, i) => (
+              <circle key={i} cx={s.x * width} cy={s.y * height} r={s.r}
+                fill="currentColor" opacity={s.o}
+                style={{ color: 'var(--text-muted)' }} />
+            ))}
+
+            {orbits.map(r => <circle key={r} cx={core.x} cy={core.y} r={r} className="galaxy-orbit" />)}
+
+            {nodes.map(({ x, y, p, from }) => (
+              <line key={`s-${p.id}`} x1={from.x} y1={from.y} x2={x} y2={y}
+                className="galaxy-spoke"
+                strokeWidth={active === p.id ? 1 : 0.5} />
+            ))}
+
+            <GalaxyCore
+              emperor={emperor}
+              x={core.x}
+              y={core.y}
+              coreHover={coreHover}
+              onMouseEnter={() => setCoreHover(true)}
+              onMouseLeave={() => setCoreHover(false)}
+              onOpen={onOpen}
+            />
+
+            {/* Under every node, so that a wide target never covers the name of a neighbour. */}
+            {nodes.map(({ p, x, y }) => (
+              <circle key={p.id} data-primarch={p.id} cx={x} cy={y} className="galaxy-node-hit" {...pointerProps(p.id)} />
+            ))}
+            {nodes.map(node => (
+              <GalaxyNode key={node.p.id} node={node} isActive={active === node.p.id} {...pointerProps(node.p.id)} />
+            ))}
+          </svg>
+
+          <GalaxyFocusPanel focus={focus} onOpen={onOpen} />
+
+          <div className="galaxy-legend">
+            <div className="galaxy-legend-row">
+              <span className="galaxy-legend-dot" style={{ background: 'var(--loyal)' }} />
+              Loyalist
+            </div>
+            <div className="galaxy-legend-row">
+              <span className="galaxy-legend-dot" style={{ background: 'var(--traitor)' }} />
+              Traitor / Lost
+            </div>
           </div>
-        </div>
-      </header>
 
-      <div className="galaxy-stage">
-        <svg viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="xMidYMid meet">
-          {STARS.map((s, i) => (
-            <circle key={i} cx={s.x * width} cy={s.y * height} r={s.r}
-              fill="currentColor" opacity={s.o}
-              style={{ color: 'var(--text-muted)' }} />
-          ))}
-
-          {orbits.map(r => <circle key={r} cx={core.x} cy={core.y} r={r} className="galaxy-orbit" />)}
-
-          {nodes.map(({ x, y, p, from }) => (
-            <line key={`s-${p.id}`} x1={from.x} y1={from.y} x2={x} y2={y}
-              className="galaxy-spoke"
-              strokeWidth={active === p.id ? 1 : 0.5} />
-          ))}
-
-          <GalaxyCore
-            emperor={emperor}
-            x={core.x}
-            y={core.y}
-            coreHover={coreHover}
-            onMouseEnter={() => setCoreHover(true)}
-            onMouseLeave={() => setCoreHover(false)}
-            onOpen={onOpen}
-          />
-
-          {/* Under every node, so that a wide target never covers the name of a neighbour. */}
-          {nodes.map(({ p, x, y }) => (
-            <circle key={p.id} data-primarch={p.id} cx={x} cy={y} className="galaxy-node-hit" {...pointerProps(p.id)} />
-          ))}
-          {nodes.map(node => (
-            <GalaxyNode key={node.p.id} node={node} isActive={active === node.p.id} {...pointerProps(node.p.id)} />
-          ))}
-        </svg>
-
-        <GalaxyFocusPanel focus={focus} onOpen={onOpen} />
-
-        <div className="galaxy-legend">
-          <div className="galaxy-legend-row">
-            <span className="galaxy-legend-dot" style={{ background: 'var(--loyal)' }} />
-            Loyalist
+          <div className="galaxy-hint">
+            Hover a node · click to open the lexicon
           </div>
-          <div className="galaxy-legend-row">
-            <span className="galaxy-legend-dot" style={{ background: 'var(--traitor)' }} />
-            Traitor / Lost
-          </div>
-        </div>
-
-        <div className="galaxy-hint">
-          Hover a node · click to open the lexicon
         </div>
       </div>
 
