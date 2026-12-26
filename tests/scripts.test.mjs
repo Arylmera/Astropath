@@ -87,5 +87,5 @@ it('fetches only the primarch portraits that are missing', () => {
   assert.equal(status, 0)
   assert.equal(read('primarchs', 'horus/portrait.png'), 'image')
   assert.equal(portraits('horus').length, 1)
-  assert.deepEqual(portraits('corax'), ['portrait.jpg'])
+  assert.deepEqual(portraits('corax'), ['portrait.webp'])
 })
