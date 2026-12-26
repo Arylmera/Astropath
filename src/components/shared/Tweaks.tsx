@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { Theme } from '@/data/types'
 
 interface Props {
@@ -15,10 +15,31 @@ const THEMES: { key: Theme; label: string; hint: string }[] = [
 
 export default function Tweaks({ theme, setTheme }: Props) {
   const [open, setOpen] = useState(false)
+  const shell = useRef<HTMLDivElement>(null)
+  const toggle = useRef<HTMLButtonElement>(null)
+
+  useEffect(() => {
+    if (!open) return
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return
+      setOpen(false)
+      toggle.current?.focus()
+    }
+    const onPointerDown = (event: PointerEvent) => {
+      if (!shell.current?.contains(event.target as Node)) setOpen(false)
+    }
+    document.addEventListener('keydown', onKeyDown)
+    document.addEventListener('pointerdown', onPointerDown)
+    return () => {
+      document.removeEventListener('keydown', onKeyDown)
+      document.removeEventListener('pointerdown', onPointerDown)
+    }
+  }, [open])
 
   return (
-    <div className={`tweaks-shell ${open ? 'open' : ''}`}>
+    <div ref={shell} className={`tweaks-shell ${open ? 'open' : ''}`}>
       <button
+        ref={toggle}
         className="tweaks-toggle"
         aria-label="Tweaks menu"
         aria-expanded={open}
