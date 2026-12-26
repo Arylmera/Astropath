@@ -58,7 +58,8 @@ export function parseLoreMarkdown(md: string): LoreSection[] {
 
   const flushBlock = () => {
     flushPara()
-    if (list.length) current.paragraphs.push(list)
+    const items = list.map(cleanLoreLine).filter(Boolean)
+    if (items.length) current.paragraphs.push(items)
     list = []
   }
 
@@ -76,12 +77,13 @@ export function parseLoreMarkdown(md: string): LoreSection[] {
       current.title = line.replace(/^##\s+/, '').trim()
     } else if (/^\s*\*/.test(line)) {
       flushPara()
-      const item = cleanLoreLine(line.replace(/^\s*\*+/, ''))
-      if (item) list.push(item)
+      // A name between two asterisks loses both.
+      list.push(line.replace(/^\s*\*([^*]+)\*(?=\s|$)/, '$1').replace(/^\s*\*+/, ''))
     } else if (line === '') {
       flushBlock()
+    } else if (list.length) {
+      list[list.length - 1] += ` ${line}`
     } else {
-      if (list.length) flushBlock()
       buf.push(line)
     }
   }

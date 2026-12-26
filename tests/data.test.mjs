@@ -86,7 +86,7 @@ describe('loadLore', () => {
   afterEach(() => vi.unstubAllGlobals())
 
   it('returns the markdown file of every record', async () => {
-    for (const archive of ['primarchs', 'admech', 'sororitas']) {
+    for (const archive of ['primarchs', 'admech', 'sororitas', 'space-marines']) {
       for (const id of ids(readArchive(archive))) {
         const file = archive === 'primarchs' ? `${archive}/${id}/lore.md` : `${archive}/${id}.md`
         assert.ok(await loadLore(archive, id) === readAsset(file), file)

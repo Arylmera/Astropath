@@ -32,9 +32,13 @@ describe('parseLoreMarkdown', () => {
   })
 
   it('makes a list of the lines that start with an asterisk', () => {
-    assert.deepEqual(paragraphs('Wars:\n*The [[First]] one\n** A battle\n *The second\nThen peace.\n\n*Alone'), [
-      'Wars:', ['The First one', 'A battle', 'The second'], 'Then peace.', ['Alone'],
+    assert.deepEqual(paragraphs('Wars:\n*The [[First]] one\n** A battle\n *The second\nwent on.\n\nThen peace.\n\n*Alone* — again'), [
+      'Wars:', ['The First one', 'A battle', 'The second went on.'], 'Then peace.', ['Alone — again'],
     ])
+  })
+
+  it('keeps a note or a caption that continues a list line', () => {
+    assert.deepEqual(paragraphs('*One\nNote: see above.\n*Two\n, the last'), [['One Note: see above.', 'Two , the last']])
   })
 
   it('drops the wiki categories and the links to other languages', () => {
