@@ -21,6 +21,12 @@ export default function PrimarchsScreen({ primarchs: allPrimarchs, onOpen }: Pro
   const [coreHover, setCoreHover] = useState(false)
 
   const active = hoveredId ?? focusedId
+
+  const pointerProps = (id: string) => ({
+    onMouseEnter: () => setHoveredId(id),
+    onMouseLeave: () => { setFocusedId(id); setHoveredId(null) },
+    onClick: () => onOpen(id),
+  })
   const focus  = primarchs.find(p => p.id === active) ?? null
 
   const ordered   = useMemo(() => interleaveByAllegiance(primarchs), [primarchs])
@@ -82,15 +88,12 @@ export default function PrimarchsScreen({ primarchs: allPrimarchs, onOpen }: Pro
             onOpen={onOpen}
           />
 
+          {/* Under every node, so that a wide target never covers the name of a neighbour. */}
+          {positions.map(({ p, x, y }) => (
+            <circle key={p.id} data-primarch={p.id} cx={x} cy={y} className="galaxy-node-hit" {...pointerProps(p.id)} />
+          ))}
           {positions.map(node => (
-            <GalaxyNode
-              key={node.p.id}
-              node={node}
-              isActive={active === node.p.id}
-              onMouseEnter={() => setHoveredId(node.p.id)}
-              onMouseLeave={() => { setFocusedId(node.p.id); setHoveredId(null) }}
-              onClick={() => onOpen(node.p.id)}
-            />
+            <GalaxyNode key={node.p.id} node={node} isActive={active === node.p.id} {...pointerProps(node.p.id)} />
           ))}
         </svg>
 
