@@ -42,7 +42,7 @@ describe('parseLoreMarkdown', () => {
   })
 
   it('drops the wiki categories and the links to other languages', () => {
-    assert.deepEqual(paragraphs('The end.\nes:Horus\nCategory:H\n[[Category:Black Legion]]\n\nCategory:Primarchs'), ['The end.'])
+    assert.deepEqual(paragraphs('The end.\nes:Horus\nES:Horus\nCategory:H\n[[Category:Black Legion]]\n\nCategory:Primarchs'), ['The end.'])
     assert.deepEqual(paragraphs('Category: a word of the text.\n\nHe said: go.'), ['Category: a word of the text.', 'He said: go.'])
   })
 

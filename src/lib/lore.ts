@@ -41,7 +41,7 @@ function cleanLoreLine(s: string): string {
 }
 
 /** A category or a link to the same page in another language: it is about the wiki page, not about its subject. */
-const WIKI_LINE = /^(?:\[\[)?(?:Category:\S|[a-z]{2}:\S)/
+const WIKI_LINE = /^(?:\[\[)?(?:Category:\S|(?:[a-z]{2}|ES):\S)/
 
 /** Splits a record at its `## ` headings; `title` is null for the text before the first one. */
 export function parseLoreMarkdown(md: string): LoreSection[] {
