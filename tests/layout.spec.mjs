@@ -25,8 +25,17 @@ const coveredPrimarchs = page => page.evaluate(() => [...document.querySelectorA
   const dot = node.querySelector('.galaxy-node-dot')
   dot.scrollIntoView({ block: 'center' })
   const { x, y, width, height } = dot.getBoundingClientRect()
-  return !node.contains(document.elementFromPoint(x + width / 2, y + height / 2))
+  return document.elementFromPoint(x + width / 2, y + height / 2)?.closest('[data-primarch]') !== node
 }).map(node => node.getAttribute('aria-label')))
+
+/** The names of the map where a tap on some part of the text reaches another primarch. */
+const strayNames = page => page.evaluate(() => [...document.querySelectorAll('.galaxy-node')].flatMap(node =>
+  [...node.querySelectorAll('text')].filter(text => {
+    text.scrollIntoView({ block: 'center' })
+    const { x, y, width, height } = text.getBoundingClientRect()
+    return Array.from({ length: 21 }, (_, i) => document.elementFromPoint(x + 1 + (width - 2) * i / 20, y + height / 2))
+      .some(hit => (hit?.closest('[data-primarch]') ?? node).dataset.primarch !== node.dataset.primarch)
+  }).map(text => text.textContent)))
 
 const TOUCH_SCREENS = [[360, 780], [390, 844], [768, 1024], [1024, 768], [1180, 820]]
 const LAPTOPS = [[1280, 720], [1366, 768]]
@@ -43,6 +52,8 @@ for (const [width, height] of TOUCH_SCREENS) {
       expect(await coveredPrimarchs(page)).toEqual([])
       await dots.first().tap()
       expect((await place(page)).view).toBe('primarch')
+      await open('galaxy')
+      expect(await strayNames(page)).toEqual([])
     })
 
     test('the first tap on a Mechanicus node opens its record', async ({ page, open }) => {
@@ -108,12 +119,10 @@ for (const [width, height] of [...LAPTOPS, [1024, 600], [1920, 1080]]) {
 
 test('the stored theme is on before the app starts', async ({ page, open }) => {
   await open('galaxy', null, { theme: 'archive' })
-  const background = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor)
-  const expected = await background()
   await page.route('**/*.js', route => route.abort())
   await page.reload()
   await expect(page.locator('#root')).toBeEmpty()
-  expect(await background()).toBe(expected)
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(239, 234, 221)')
 })
 
 test('a short window leaves half its height to the text of a record', async ({ page, open }) => {
@@ -128,7 +137,7 @@ test('a short window leaves half its height to the text of a record', async ({ p
 })
 
 test.describe('Mechanicus diagram', () => {
-  test('shows every name and sublabel in full', async ({ page, open }) => {
+  test('ends every name and sublabel inside its frame, and cuts no name', async ({ page, open }) => {
     for (const mechTab of TABS) {
       await open('mechanicus', null, { mechTab })
       const cut = await page.evaluate(() => {
@@ -137,6 +146,7 @@ test.describe('Mechanicus diagram', () => {
           const box = text.getBoundingClientRect()
           return box.left < frame.left - 0.5 || box.right > frame.right + 0.5 || box.top < frame.top - 0.5 || box.bottom > frame.bottom + 0.5
         }).map(text => text.textContent)
+          .concat([...document.querySelectorAll('.mech-node text[font-weight="600"]')].map(name => name.textContent).filter(name => name.includes('…')))
       })
       expect(cut, mechTab).toEqual([])
     }
@@ -181,6 +191,22 @@ for (const width of [721, 800, 1000]) {
     }
   })
 }
+
+test('the Back button of a flat record header leaves the title free', async ({ page, open }) => {
+  for (const width of [961, 1040, 1280]) {
+    await page.setViewportSize({ width, height: 700 })
+    for (const [view, id] of [['mech-lore', 'standard-template-construct'], ['mech-lore', 'mechanicum'], ['order-lore', 'order-valorous-heart'], ['order-lore', 'order-ebon-chalice']]) {
+      await open(view, id)
+      const button = await page.locator('.lore-mast-back').boundingBox()
+      const right = await page.locator('h1').evaluate(title => {
+        const text = document.createRange()
+        text.selectNodeContents(title)
+        return text.getBoundingClientRect().right
+      })
+      expect(right, `${id} at ${width}`).toBeLessThanOrEqual(button.x)
+    }
+  }
+})
 
 test('every title fits a phone of 320px', async ({ page, open }) => {
   await page.setViewportSize({ width: 320, height: 800 })
