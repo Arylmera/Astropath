@@ -517,8 +517,8 @@ html[data-theme="archive"] .galaxy-focus-open { color: #f7f2e6; }
 .mech-stage:has(.mech-node:hover) .mech-node:not(:hover) { opacity: 0.45; }
 .mech-focus { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 300px; pointer-events: none; text-align: center; z-index: 5; color: var(--text); padding: 22px 22px 20px; opacity: 0; transition: opacity 0.18s ease; background: var(--mech-bg); border: 1px solid var(--mech-line); border-radius: 2px; box-shadow: 0 0 0 4px var(--mech-bg), 0 0 0 5px color-mix(in oklab, var(--mech-line) 40%, transparent), 0 16px 48px rgba(0,0,0,0.55); }
 .mech-focus.show { pointer-events: auto; opacity: 1; }
-/* On a small screen it lies over the nodes: a tap must go through to the node below. */
-@media (max-width: 960px) { .mech-focus.show { pointer-events: none; } }
+/* On a small or a touch screen it lies over the nodes: a tap must go through to the node below. */
+@media (max-width: 960px), (hover: none) { .mech-focus.show { pointer-events: none; } }
 .mech-focus::before, .mech-focus::after { content: ""; position: absolute; width: 10px; height: 10px; border: 1px solid var(--mech-line); }
 .mech-focus::before { top: -1px; left: -1px; border-right: 0; border-bottom: 0; }
 .mech-focus::after  { bottom: -1px; right: -1px; border-left: 0; border-top: 0; }
