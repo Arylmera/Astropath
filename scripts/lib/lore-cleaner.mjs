@@ -24,7 +24,7 @@ export function polishLore(input) {
   t = t.replace(CITATION_MARKERS, "");
 
   // Lines that became just brackets/pipes after stripping
-  t = t.replace(/^\s*[\[\]|]+\s*$/gm, "");
+  t = t.replace(/^\s*[[\]|]+\s*$/gm, "");
   // Leading orphan pipe on a line ("| foo" → "foo")
   t = t.replace(/^\s*\|\s*/gm, "");
 
