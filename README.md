@@ -23,6 +23,8 @@ An interactive lexicon of the Warhammer 40,000 universe — Primarchs, Space Mar
 
 ## Getting started
 
+Needs Node 20.19 or later, 22.13 or later, or 24 (`engines` in `package.json`). The image builds on Node 20, the CI checks run on Node 22.
+
 ```bash
 npm install
 npm run dev         # http://localhost:5173 (also exposed on LAN)
