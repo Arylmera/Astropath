@@ -41,7 +41,7 @@ Section index (line → banner / block):
 - `593` — Forge + Order lexicon portraits
 
 ### src/data/astropath.ts (9 lines)
-Aggregator. Default export `DATA: AstropathData = { primarchs, legions, mechanicus, mechCategories, sororitas }`. Re-exports from `./primarchs`, `./legions`, `./mechanicus`, `./sororitas`. Single data entry point.
+Aggregator. Default export `DATA: AstropathData = { primarchs, legions, mechanicus, mechCategories, sororitas }`. Re-exports from `./primarchs`, `./legions`, `./mechanicus`, `./sororitas`. `App.tsx` also reads `./sororitasEntries` (every Sororitas panel, not only the Orders).
 
 ### src/App.tsx (228 lines)
 Root component: nav state, theme switching, view routing. Record layouts live in their archive's folder under `src/components/`.

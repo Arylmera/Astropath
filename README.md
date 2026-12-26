@@ -25,7 +25,7 @@ An interactive lexicon of the Warhammer 40,000 universe — Primarchs, Space Mar
 
 ```bash
 npm install
-npm run dev         # http://localhost:5137 (also exposed on LAN)
+npm run dev         # http://localhost:5173 (also exposed on LAN)
 npm run build       # tsc -b && vite build
 npm run typecheck
 npm run lint

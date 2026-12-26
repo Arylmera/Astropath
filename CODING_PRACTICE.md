@@ -132,6 +132,8 @@ build: {
 
 ## 6. Testing
 
+Today `npm test` runs `node --test` on `tests/*.test.mjs` (no test dependency, Node 22+). The tools below are the target if a runner is added.
+
 - **Vitest** for unit + component (`@testing-library/react`).
 - **Playwright** for e2e.
 - Colocate `*.test.ts(x)` next to source.
