@@ -6,6 +6,7 @@ import { activatable } from '@/lib/activatable'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import MechanicalCog from '@/components/mechanicus/MechanicalCog'
 import { mechEntryFields } from '@/components/mechanicus/mechEntryFields'
+import { wrapLabel } from '@/components/mechanicus/wrapLabel'
 
 // ---- Tab config ------------------------------------------------------------
 
@@ -84,6 +85,45 @@ function entryToNode(e: MechEntry, kicker: string): MechNode {
   }
 }
 
+// ---- Diagram labels ---------------------------------------------------------
+
+/** Half the width of the diagram; its height is 900. */
+const HALF_WIDTH = 560
+
+/** The name and the sublabel of a node, on the ray at angle `a`, wrapped to stay inside the diagram. */
+function NodeLabel({ node, a, x }: { node: MechNode; a: number; x: number }) {
+  const dx     = Math.cos(a) * 70
+  const anchor = Math.cos(a) > 0.2 ? 'start' : Math.cos(a) < -0.2 ? 'end' : 'middle'
+  const room   = anchor === 'middle' ? 240 : HALF_WIDTH - Math.abs(x + dx)
+  const name     = wrapLabel(node.name.toUpperCase(), Math.floor(room / 11.5), 2)
+  const sublabel = wrapLabel(node.sublabel, Math.floor(room / 8), 2)
+  // Over the top node, more lines grow up, away from its cog.
+  const lift = anchor === 'middle' && Math.sin(a) < 0 ? (name.length - 1) * 17 + (sublabel.length - 1) * 13 : 0
+
+  return (
+    <g transform={`translate(${dx} ${Math.sin(a) * 70 - lift})`} textAnchor={anchor} dominantBaseline="middle">
+      {name.map((line, i) => (
+        <text key={i} y={i * 17}
+          fontFamily="'Space Grotesk', sans-serif"
+          fontWeight="600" fontSize="15" letterSpacing="1"
+          fill="var(--mech-label)"
+        >
+          {line}
+        </text>
+      ))}
+      {sublabel.map((line, i) => (
+        <text key={i} y={name.length * 17 + 1 + i * 13}
+          fontFamily="'JetBrains Mono', monospace"
+          fontSize="10" letterSpacing="2"
+          fill="var(--mech-label-dim)"
+        >
+          {line}
+        </text>
+      ))}
+    </g>
+  )
+}
+
 // ---- AdeptusMechanicusScreen -----------------------------------------------
 
 interface ArchiveProps {
@@ -140,7 +180,7 @@ export default function AdeptusMechanicusScreen({ forges, entries, onOpen, tab, 
       </nav>
 
       <div className="mech-stage">
-          <svg className="mech-diagram" viewBox="-500 -450 1000 900" preserveAspectRatio="xMidYMid meet">
+          <svg className="mech-diagram" viewBox={`${-HALF_WIDTH} -450 ${HALF_WIDTH * 2} 900`} preserveAspectRatio="xMidYMid meet">
             <defs>
               <radialGradient id="mech-bg" cx="50%" cy="50%" r="50%">
                 <stop offset="0"   stopColor="var(--mech-glow)" stopOpacity="1" />
@@ -191,26 +231,7 @@ export default function AdeptusMechanicusScreen({ forges, entries, onOpen, tab, 
                   <line x1="0" y1="0"
                     x2={Math.cos(pos.a) * 56} y2={Math.sin(pos.a) * 56}
                     stroke="var(--mech-line)" strokeWidth="0.5" opacity="0.7" />
-                  <g transform={`translate(${Math.cos(pos.a) * 70} ${Math.sin(pos.a) * 70})`}>
-                    <text
-                      textAnchor={Math.cos(pos.a) > 0.2 ? 'start' : Math.cos(pos.a) < -0.2 ? 'end' : 'middle'}
-                      dominantBaseline="middle"
-                      fontFamily="'Space Grotesk', sans-serif"
-                      fontWeight="600" fontSize="15" letterSpacing="1"
-                      fill="var(--mech-label)"
-                    >
-                      {node.name.toUpperCase()}
-                    </text>
-                    <text
-                      textAnchor={Math.cos(pos.a) > 0.2 ? 'start' : Math.cos(pos.a) < -0.2 ? 'end' : 'middle'}
-                      dominantBaseline="middle" dy="18"
-                      fontFamily="'JetBrains Mono', monospace"
-                      fontSize="10" letterSpacing="2"
-                      fill="var(--mech-label-dim)"
-                    >
-                      {node.sublabel}
-                    </text>
-                  </g>
+                  <NodeLabel node={node} a={pos.a} x={pos.x} />
                 </g>
               )
             })}

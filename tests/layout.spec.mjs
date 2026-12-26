@@ -29,6 +29,7 @@ const coveredPrimarchs = page => page.evaluate(() => [...document.querySelectorA
 
 const TOUCH_SCREENS = [[360, 780], [390, 844], [768, 1024], [1024, 768], [1180, 820]]
 const LAPTOPS = [[1280, 720], [1366, 768]]
+const TABS = ['Forge Worlds', 'Organisation', 'Theology', 'Rank', 'Character', 'Military', 'Technology', 'History']
 
 for (const [width, height] of TOUCH_SCREENS) {
   test.describe(`touch screen of ${width}x${height}`, () => {
@@ -103,6 +104,22 @@ for (const [width, height] of [...LAPTOPS, [1024, 600], [1920, 1080]]) {
     })
   })
 }
+
+test.describe('Mechanicus diagram', () => {
+  test('shows every name and sublabel in full', async ({ page, open }) => {
+    for (const mechTab of TABS) {
+      await open('mechanicus', null, { mechTab })
+      const cut = await page.evaluate(() => {
+        const frame = document.querySelector('.mech-diagram').getBoundingClientRect()
+        return [...document.querySelectorAll('.mech-node text')].filter(text => {
+          const box = text.getBoundingClientRect()
+          return box.left < frame.left - 0.5 || box.right > frame.right + 0.5 || box.top < frame.top - 0.5 || box.bottom > frame.bottom + 0.5
+        }).map(text => text.textContent)
+      })
+      expect(cut, mechTab).toEqual([])
+    }
+  })
+})
 
 for (const width of [320, 360, 390, 721, 768, 1024]) {
   test(`no page is wider than a window of ${width}px`, async ({ page, open }) => {
