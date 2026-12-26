@@ -46,6 +46,26 @@ describe('parseLoreMarkdown', () => {
     assert.deepEqual(paragraphs('Category: a word of the text.\n\nHe said: go.'), ['Category: a word of the text.', 'He said: go.'])
   })
 
+  it('shows the caption of a gallery line, and drops a line without one', () => {
+    assert.deepEqual(paragraphs('Text.\nFile:A_b.png|A [[Titan]], red\nC d.jpg|A tank\ngoes on.\nFile:A video - Part 1\nE.webp\n\nEnd of file.png handling | here.'), [
+      'Text.', ['A Titan, red', 'A tank goes on.'], 'End of file.png handling | here.',
+    ])
+  })
+
+  it('leaves out a section that held nothing but lines without a caption', () => {
+    assert.deepEqual(parse('## Videos\n\nFile:A video\n\n## Fate\n').map((section) => section.title), ['Fate'])
+  })
+
+  it('makes one numbered list of the lines that start with a number sign', () => {
+    assert.deepEqual(paragraphs('Key:\n# One\n\n#Two\n* A star\n# Again\n\nText.'), [
+      'Key:', { numbered: ['One', 'Two'] }, ['A star'], { numbered: ['Again'] }, 'Text.',
+    ])
+  })
+
+  it('gives a line that starts with a semicolon a paragraph of its own, without it', () => {
+    assert.deepEqual(paragraphs('Before.\n; note the skin\nAfter.'), ['Before.', 'note the skin', 'After.'])
+  })
+
   it('drops what is not lore: editor notes, cut captions and lines of markup only', () => {
     assert.deepEqual(paragraphs('Note: see talk page.\n\n, a cut caption\n\n{{Stub}}\n\nKept.'), ['Kept.'])
   })
@@ -54,9 +74,9 @@ describe('parseLoreMarkdown', () => {
     for (const archive of ['primarchs', 'admech', 'sororitas', 'space-marines']) {
       for (const id of ids(readArchive(archive))) {
         const path = archive === 'primarchs' ? `${archive}/${id}/lore.md` : `${archive}/${id}.md`
-        const text = paragraphs(readAsset(path)).flat().join('\n')
+        const text = paragraphs(readAsset(path)).flatMap((block) => block.numbered ?? block).join('\n')
         assert.ok(text.length > 0, path)
-        assert.doesNotMatch(text, /\[\[|\]\]|<\/?\w+>|^\*|^Category:\S|^es:/m, path)
+        assert.doesNotMatch(text, /\[\[|\]\]|<\/?\w+>|^[*#;]|^Category:\S|^es:|^File:|\.(?:jpe?g|png|gif|webp|svg)\|/im, path)
       }
     }
   })
