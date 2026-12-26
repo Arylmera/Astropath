@@ -8,8 +8,6 @@ export interface Node {
   p: Primarch
   x: number
   y: number
-  ring: number
-  angle: number
   labelDY?: number
 }
 
@@ -42,12 +40,21 @@ export function computePositions(ordered: Primarch[]): Node[] {
 
   inner.forEach((p, i) => {
     const angle = (i / inner.length) * Math.PI * 2 - Math.PI / 2 + 0.3
-    nodes.push({ p, x: cx + Math.cos(angle) * r1, y: cy + Math.sin(angle) * r1, ring: 1, angle })
+    nodes.push({ p, x: cx + Math.cos(angle) * r1, y: cy + Math.sin(angle) * r1 })
   })
   outer.forEach((p, i) => {
     const angle = (i / outer.length) * Math.PI * 2 - Math.PI / 2 - 0.1
-    nodes.push({ p, x: cx + Math.cos(angle) * r2, y: cy + Math.sin(angle) * r2, ring: 2, angle })
+    nodes.push({ p, x: cx + Math.cos(angle) * r2, y: cy + Math.sin(angle) * r2 })
   })
+
+  // A name of the inner ring that would run into a dot of the outer one goes above that dot.
+  const LABEL_REACH = 190, LABEL_CLEARANCE = 28
+  const outerNodes = nodes.slice(inner.length)
+  for (const node of nodes.slice(0, inner.length)) {
+    const dot = outerNodes.find(({ x, y }) =>
+      (x > cx) === (node.x > cx) && Math.abs(x - node.x) < LABEL_REACH && Math.abs(y - node.y) < LABEL_CLEARANCE)
+    if (dot) node.labelDY = dot.y - LABEL_CLEARANCE - node.y
+  }
 
   const MIN_DY = 34
   ;(['left', 'right'] as const).forEach(side => {
