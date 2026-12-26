@@ -13,6 +13,8 @@ const test = base.extend({
       }, { nav: JSON.stringify({ view, id }), ...stored })
       await page.reload()
       await page.locator('.app-main > *').waitFor()
+      // The page slides in by 4 px, even with reduced motion: a slow machine would measure it on the way.
+      await page.evaluate(() => Promise.allSettled(document.getAnimations().map(animation => animation.finished)))
     })
   },
 })
