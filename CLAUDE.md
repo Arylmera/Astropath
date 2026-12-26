@@ -43,18 +43,18 @@ Section index (line → banner / block):
 ### src/data/astropath.ts (9 lines)
 Aggregator. Default export `DATA: AstropathData = { primarchs, legions, mechanicus, mechCategories, sororitas }`. Re-exports from `./primarchs`, `./legions`, `./mechanicus`, `./sororitas`. `App.tsx` also reads `./sororitasEntries` (every Sororitas panel, not only the Orders).
 
-### src/App.tsx (227 lines)
+### src/App.tsx (244 lines)
 Root component: nav state, theme switching, view routing. Record layouts live in their archive's folder under `src/components/`.
 - State: `nav {view, id}`, `theme` (void|archive|cathedral|codex), `mechTab`.
 - LocalStorage keys: `astropath.nav`, `astropath.theme`, `astropath.mechTab`.
-- Views → components: `galaxy`→PrimarchsScreen; `primarch`→PrimarchLexicon; `lore`→LoreView; `legion`→LegionView; `mechanicus`→AdeptusMechanicusScreen; `forge`→ForgeLexicon; `forge-lore`→ForgeLoreView; `mech-entry`→MechEntryLexicon; `mech-lore`→MechEntryLoreView; `sororitas`→AdeptaSororitasScreen; `order`→OrderLexicon or SororitasRecordView; `order-lore`→SororitasRecordView.
+- Views → components: `galaxy`→PrimarchsScreen; `primarch`→PrimarchLexicon; `lore`→LoreView; `legion`→LegionView; `legion-lore`→LegionLoreView; `mechanicus`→AdeptusMechanicusScreen; `forge`→ForgeLexicon; `forge-lore`→ForgeLoreView; `mech-entry`→MechEntryLexicon; `mech-lore`→MechEntryLoreView; `sororitas`→AdeptaSororitasScreen; `order`→OrderLexicon or SororitasRecordView; `order-lore`→SororitasRecordView.
 - Helpers: `archiveOf(view)` maps view→archive section; `findById` looks a record up.
 
 Section index:
 - `1` — imports
-- `22` — localStorage keys
-- `26` — `HOME`, `loadNav` / `loadTheme` / `loadMechTab`
-- `47` — `archiveOf(view)`
-- `53` — `NOT_FOUND`, `findById`, `MECH_ENTRIES`
-- `61` — `App()`: state, effects (incl. scroll-to-top on nav), record lookups, breadcrumb label
-- `102` — view switch, then the page shell
+- `24` — localStorage keys
+- `28` — `HOME`, `loadNav` / `loadTheme` / `loadMechTab`
+- `50` — `archiveOf(view)`
+- `56` — `NOT_FOUND`, `findById`, `MECH_ENTRIES`
+- `64` — `App()`: state, effects (incl. scroll-to-top and focus on nav), record lookups, breadcrumb label
+- `114` — view switch, then the page shell

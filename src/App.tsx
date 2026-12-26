@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { THEMES, VIEWS, type Nav, type Theme, type View } from '@/data/types'
 import DATA from '@/data/astropath'
 import Chrome from '@/components/shared/Chrome'
@@ -78,6 +78,15 @@ export default function App() {
   useEffect(() => {
     writeStored(NAV_KEY, JSON.stringify(nav))
     window.scrollTo(0, 0)
+  }, [nav])
+
+  // The element that opened a page goes away with the old one, and the focus with it.
+  const main = useRef<HTMLElement>(null)
+  const shownNav = useRef(nav)
+  useEffect(() => {
+    if (shownNav.current === nav) return
+    shownNav.current = nav
+    main.current?.focus({ preventScroll: true })
   }, [nav])
 
   const go = (view: View, id: string | null = null) => setNav({ view, id })
@@ -216,7 +225,7 @@ export default function App() {
         onArchive={view => go(view)}
         currentLabel={currentLabel}
       />
-      <main className="app-main">
+      <main ref={main} tabIndex={-1} className="app-main">
         {renderView()}
       </main>
       <footer className="app-footer">

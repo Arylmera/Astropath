@@ -59,7 +59,41 @@ describe('browser storage', () => {
   })
 })
 
+describe('theme panel', () => {
+  const panel = () => screen.queryByRole('menu')
+
+  it('closes on Escape and gives the focus back to its button', () => {
+    open()
+    fireEvent.click(button('Tweaks menu'))
+    assert.ok(panel())
+    screen.getByRole('menuitemradio', { name: /^Codex/ }).focus()
+    fireEvent.keyDown(document.activeElement, { key: 'Escape' })
+    assert.ok(panel() === null)
+    assert.ok(document.activeElement === button('Tweaks menu'))
+  })
+
+  it('closes on a press outside it, not on one inside it', () => {
+    open()
+    fireEvent.click(button('Tweaks menu'))
+    fireEvent.pointerDown(screen.getByRole('menuitemradio', { name: /^Codex/ }))
+    assert.ok(panel())
+    fireEvent.pointerDown(document.body)
+    assert.ok(panel() === null)
+  })
+})
+
 describe('navigation', () => {
+  it('puts the focus on the new page, and leaves it alone at the start', () => {
+    open()
+    assert.ok(document.activeElement === document.body)
+    const node = button(/^Horus/)
+    node.focus()
+    fireEvent.keyDown(node, { key: 'Enter' })
+    assert.equal(title(), 'Horus Lupercal')
+    assert.ok(document.activeElement === screen.getByRole('main'))
+  })
+
+
   // [where the visitor is, what they click, where it leads]
   const steps = [
     [['galaxy'], 'The Emperor of Mankind', 'primarch', 'emperor'],
