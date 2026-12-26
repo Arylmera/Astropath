@@ -135,6 +135,7 @@ build: {
 - **Vitest** for unit + component (`@testing-library/react`).
 - **Playwright** for e2e (not installed).
 - Tests live in `tests/*.test.mjs`. A file that clicks or runs effects starts with `// @vitest-environment jsdom`.
+- **Playwright** for what needs a real layout: nothing cut, covered or wider than the window. These tests live in `tests/*.spec.mjs`, run in the installed Chrome and block remote hosts.
 - Test behavior, not implementation. No snapshot-only tests for logic.
 
 ## 7. React Patterns

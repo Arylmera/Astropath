@@ -30,6 +30,7 @@ npm run build       # tsc -b && vite build
 npm run typecheck
 npm run lint
 npm test            # vitest run: data, rendered views, clicks and effects
+npm run test:layout # Playwright on a fresh build: needs Google Chrome on the machine
 npm run preview
 ```
 
