@@ -425,60 +425,46 @@ html[data-theme="archive"] .galaxy-focus-open { color: #f7f2e6; }
 .lexicon-lore    { animation-delay: 0.26s; }
 .lexicon-links   { animation-delay: 0.32s; }
 
-.lore-view .lore-mast { padding: 12px 22px 14px; margin-bottom: 20px; }
-.lore-view .lore-mast-top { padding: 4px 0 10px; margin-bottom: 4px; }
-.lore-view .lore-mast-back { margin-bottom: 12px; }
-.lore-view .lore-mast-body { gap: 20px; padding: 4px 0 10px; }
-.lore-view .lore-mast-numeral { font-size: clamp(56px, 10vw, 108px); min-width: 92px; }
-.lore-view .lore-mast-numeral.forge-roman { font-size: clamp(56px, 10vw, 108px); }
-.lore-view .lore-mast-numeral.forge-roman svg { width: clamp(56px, 10vw, 108px); height: clamp(56px, 10vw, 108px); }
-.lore-view .lore-mast-title { gap: 6px; }
-.lore-view .lore-mast-name { font-size: clamp(30px, 4.2vw, 48px); line-height: 1; }
-.lore-view .lore-mast-epithet { font-size: clamp(13px, 1.2vw, 16px); }
-.lore-view .lore-manifest { padding-top: 10px; }
-.lore-view .lore-manifest > div { padding: 6px 14px; gap: 2px; }
-.lore-view .lore-manifest dd { font-size: 13px; }
-.lore-view .lore-article { max-width: none; }
-.lore-view { position: relative; z-index: 1; overflow: hidden; }
+/* ====== Lore record view ====== */
 .view:has(.lore-view) { animation: fadeInOpacity 0.35s ease; }
 @keyframes fadeInOpacity { from { opacity: 0; } to { opacity: 1; } }
 .lore-portrait-bg { position: fixed; top: 0; right: 0; width: 50%; height: 100vh; pointer-events: none; z-index: 0; overflow: hidden; }
 .lore-portrait-bg img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center top; filter: contrast(1.08) saturate(0.75); opacity: 0.35; }
 .lore-portrait-bg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to left, var(--bg) 0%, transparent 20%, transparent 55%, var(--bg) 95%), linear-gradient(to bottom, transparent 65%, var(--bg) 100%); pointer-events: none; }
-
 @media (max-width: 720px) { .lore-portrait-bg { width: 100%; opacity: 0.12; } }
-
-/* ====== Lore record view ====== */
-.lore-view { max-width: min(1720px, 100%); height: calc(100vh - 64px); box-sizing: border-box; margin: 0 auto; padding: 28px 48px 28px; color: var(--text); display: flex; flex-direction: column; }
+.lore-view { position: relative; z-index: 1; overflow: hidden; max-width: min(1720px, 100%); height: calc(100vh - 64px); box-sizing: border-box; margin: 0 auto; padding: 28px 48px 28px; color: var(--text); display: flex; flex-direction: column; }
 @media (max-width: 960px) {
   .lore-view { height: auto; }
   .lore-article, .lore-toc { max-height: none; overflow: visible; }
 }
-.lore-mast { position: relative; border: 1px solid var(--border-soft); background: linear-gradient(180deg, oklch(from var(--bg-raised) l c h / 0.6), oklch(from var(--bg) l c h / 0.4)), radial-gradient(1200px 280px at 80% -40%, var(--glow), transparent 60%); padding: 18px 28px 24px; margin-bottom: 40px; overflow: hidden; }
+.lore-mast { position: relative; border: 1px solid var(--border-soft); background: linear-gradient(180deg, oklch(from var(--bg-raised) l c h / 0.6), oklch(from var(--bg) l c h / 0.4)), radial-gradient(1200px 280px at 80% -40%, var(--glow), transparent 60%); padding: 12px 22px 14px; margin-bottom: 20px; overflow: hidden; }
 .lore-mast::before { content: ''; position: absolute; inset: 0; background-image: linear-gradient(var(--grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--grid-line) 1px, transparent 1px); background-size: 40px 40px; pointer-events: none; opacity: 0.7; }
 .lore-mast::after { content: ''; position: absolute; inset: 8px; border: 1px solid transparent; border-top-color: var(--accent-dim); border-left-color: var(--accent-dim); width: 18px; height: 18px; pointer-events: none; }
-.lore-mast-top { position: relative; display: flex; justify-content: space-between; align-items: center; padding: 6px 0 18px; margin-bottom: 8px; border-bottom: 1px dashed var(--border-soft); z-index: 1; }
+.lore-mast-top { position: relative; display: flex; justify-content: space-between; align-items: center; padding: 4px 0 10px; margin-bottom: 4px; border-bottom: 1px dashed var(--border-soft); z-index: 1; }
 .lore-mast-rail { display: flex; align-items: center; gap: 10px; font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-muted); }
 .lore-mast-rail.right { justify-content: flex-end; }
 .lore-mast-mark { color: var(--accent); font-weight: 600; }
 .lore-mast-sep { color: var(--border); opacity: 0.7; }
-.lore-mast-back { position: relative; z-index: 1; margin-bottom: 22px; }
-.lore-mast-body { position: relative; z-index: 1; display: grid; grid-template-columns: auto 1fr; gap: 32px; align-items: center; padding: 8px 0 20px; }
-.lore-mast-numeral { font-family: var(--font-display); font-size: clamp(88px, 16vw, 176px); font-weight: 300; line-height: 0.9; letter-spacing: -0.04em; color: var(--text); opacity: 0.08; padding: 0 8px; border-left: 2px solid var(--accent); text-align: center; min-width: 140px; }
-.lore-mast-title { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.lore-mast-back { position: relative; z-index: 1; margin-bottom: 12px; }
+.lore-mast-body { position: relative; z-index: 1; display: grid; grid-template-columns: auto 1fr; gap: 20px; align-items: center; padding: 4px 0 10px; }
+.lore-mast-numeral { font-family: var(--font-display); font-weight: 300; line-height: 0.9; letter-spacing: -0.04em; color: var(--text); opacity: 0.08; padding: 0 8px; border-left: 2px solid var(--accent); text-align: center; min-width: 92px; }
+/* Two classes: the .forge-roman and .order-roman sizes are for the lexicon page. */
+.lore-mast .lore-mast-numeral { font-size: clamp(56px, 10vw, 108px); }
+.lore-mast-numeral.forge-roman svg { width: clamp(56px, 10vw, 108px); height: clamp(56px, 10vw, 108px); }
+.lore-mast-title { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .lore-mast-kicker { display: flex; align-items: center; gap: 10px; font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--text-dim); }
 .lore-mast-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px var(--accent); }
-.lore-mast-name { font-family: var(--font-display); font-size: clamp(42px, 6vw, 72px); font-weight: 500; line-height: 1.02; letter-spacing: -0.02em; margin: 0; color: var(--text); }
-.lore-mast-epithet { font-family: var(--font-display); font-size: clamp(16px, 1.6vw, 20px); font-style: italic; color: var(--text-dim); letter-spacing: 0.01em; }
-.lore-manifest { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0; margin: 8px 0 0; padding-top: 16px; border-top: 1px solid var(--border-soft); }
-.lore-manifest > div { padding: 12px 18px; border-right: 1px solid var(--border-soft); display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.lore-mast-name { font-family: var(--font-display); font-size: clamp(30px, 4.2vw, 48px); font-weight: 500; line-height: 1; letter-spacing: -0.02em; margin: 0; color: var(--text); }
+.lore-mast-epithet { font-family: var(--font-display); font-size: clamp(13px, 1.2vw, 16px); font-style: italic; color: var(--text-dim); letter-spacing: 0.01em; }
+.lore-manifest { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0; margin: 8px 0 0; padding-top: 10px; border-top: 1px solid var(--border-soft); }
+.lore-manifest > div { padding: 6px 14px; border-right: 1px solid var(--border-soft); display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .lore-manifest > div:last-child { border-right: none; }
 .lore-manifest > div:first-child { padding-left: 0; }
 .lore-manifest dt { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--text-muted); }
-.lore-manifest dd { margin: 0; font-family: var(--font-display); font-size: 15px; font-weight: 500; color: var(--text); line-height: 1.3; overflow-wrap: break-word; }
+.lore-manifest dd { margin: 0; font-family: var(--font-display); font-size: 13px; font-weight: 500; color: var(--text); line-height: 1.3; overflow-wrap: break-word; }
 .lore-manifest-v.loyal { color: var(--loyal); }
 .lore-manifest-v.traitor { color: var(--traitor); }
-@media (max-width: 720px) { .lore-view { padding: 20px 20px 60px; } .lore-mast { padding: 14px 18px 18px; } .lore-mast-body { grid-template-columns: 1fr; gap: 12px; } .lore-mast-numeral { display: none; } .lore-manifest { grid-template-columns: repeat(2, 1fr); } .lore-manifest > div { border-right: none; border-bottom: 1px solid var(--border-soft); padding: 10px 0; } .lore-manifest > div:nth-child(odd) { padding-right: 16px; } }
+@media (max-width: 720px) { .lore-view { padding: 20px 20px 60px; } .lore-mast-body { grid-template-columns: 1fr; } .lore-mast-numeral { display: none; } .lore-manifest { grid-template-columns: repeat(2, 1fr); } .lore-manifest > div { border-right: none; border-bottom: 1px solid var(--border-soft); } .lore-manifest > div:nth-child(odd) { padding-right: 16px; } }
 .lore-grid { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 56px; flex: 1; min-height: 0; }
 @media (max-width: 960px) { .lore-grid { grid-template-columns: 1fr; gap: 28px; } }
 .lore-toc { align-self: stretch; font-family: var(--font-mono); font-size: 12px; max-height: 100%; overflow-y: auto; padding-right: 8px; }
@@ -490,7 +476,7 @@ html[data-theme="archive"] .galaxy-focus-open { color: #f7f2e6; }
 .lore-toc-name { font-family: var(--font-display); letter-spacing: 0; text-transform: none; }
 .lore-toc-empty { color: var(--text-muted); font-family: var(--font-mono); font-size: 11px; }
 @media (max-width: 960px) { .lore-toc { position: static; max-height: none; border: 1px solid var(--border-soft); padding: 14px 16px; background: var(--bg-raised); } }
-.lore-article { max-width: 74ch; font-family: var(--font-display); max-height: 100%; overflow-y: auto; padding-right: 16px; min-height: 0; }
+.lore-article { font-family: var(--font-display); max-height: 100%; overflow-y: auto; padding-right: 16px; min-height: 0; }
 .lore-article-meta { display: flex; justify-content: space-between; align-items: center; padding-bottom: 14px; margin-bottom: 28px; border-bottom: 1px solid var(--border-soft); font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--text-muted); gap: 16px; }
 .lore-doc { display: flex; flex-direction: column; gap: 36px; }
 .lore-doc-state { padding: 40px 0; color: var(--text-muted); font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; text-align: center; }
