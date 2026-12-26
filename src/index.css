@@ -526,14 +526,23 @@ html[data-theme="archive"] .galaxy-focus-open { color: #f7f2e6; }
 .mech-diagram { width: 100%; max-width: 980px; aspect-ratio: 1000 / 900; max-height: 90vh; }
 .mech-node { cursor: pointer; transition: opacity 0.18s ease; }
 .mech-stage:has(.mech-node:hover) .mech-node:not(:hover) { opacity: 0.45; }
-.mech-focus { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 300px; pointer-events: none; text-align: center; z-index: 5; color: var(--text); padding: 22px 22px 20px; opacity: 0; transition: opacity 0.18s ease; background: var(--mech-bg); border: 1px solid var(--mech-line); border-radius: 2px; box-shadow: 0 0 0 4px var(--mech-bg), 0 0 0 5px color-mix(in oklab, var(--mech-line) 40%, transparent), 0 16px 48px rgba(0,0,0,0.55); }
-.mech-focus.show { pointer-events: auto; opacity: 1; }
-/* On a small or a touch screen it lies over the nodes: a tap must go through to the node below. */
-@media (max-width: 960px), (hover: none) { .mech-focus.show { pointer-events: none; } }
+.mech-focus { order: 2; position: relative; width: min(300px, 100%); margin: 24px 0; text-align: center; z-index: 5; color: var(--text); padding: 22px 22px 20px; animation: fadeInOpacity 0.18s ease; background: var(--mech-bg); border: 1px solid var(--mech-line); border-radius: 2px; box-shadow: 0 0 0 4px var(--mech-bg), 0 0 0 5px color-mix(in oklab, var(--mech-line) 40%, transparent), 0 16px 48px rgba(0,0,0,0.55); }
 .mech-focus::before, .mech-focus::after { content: ""; position: absolute; width: 10px; height: 10px; border: 1px solid var(--mech-line); }
 .mech-focus::before { top: -1px; left: -1px; border-right: 0; border-bottom: 0; }
 .mech-focus::after  { bottom: -1px; right: -1px; border-left: 0; border-top: 0; }
-.mech-hint { position: absolute; bottom: 0px; left: 0; right: 0; font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.24em; text-transform: uppercase; color: var(--text-muted); pointer-events: none; z-index: 3; text-align: center; }
+.mech-hint { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.24em; text-transform: uppercase; color: var(--text-muted); text-align: center; order: 1; }
+/* A short window: the panel has its own column, so it never lies over a node. */
+@media (min-width: 1024px) {
+  .mech-stage { grid-template-columns: minmax(0, 1fr) 312px; column-gap: 16px; }
+  .mech-diagram { grid-area: 1 / 1; }
+  .mech-hint { grid-area: 2 / 1; }
+  .mech-focus { grid-area: 1 / 2; margin: 0; }
+}
+/* A tall one: the ring of nodes leaves room for the panel in its centre. */
+@media (min-width: 1024px) and (min-height: 940px) {
+  .mech-stage { grid-template-columns: minmax(0, 1fr); }
+  .mech-focus { grid-area: 1 / 1; }
+}
 .mech-focus-kicker { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.32em; color: var(--mech-line); margin-bottom: 6px; }
 .mech-focus h2 { font-family: var(--font-display); font-weight: 400; font-size: 22px; margin: 0 0 6px; color: var(--text); line-height: 1.1; }
 .mech-focus-epithet { font-size: 12px; font-style: italic; color: var(--text-dim); margin-bottom: 14px; line-height: 1.3; }

@@ -3,6 +3,7 @@ import type { Forge } from '@/data/types'
 import type { MechEntry, MechCategory } from '@/data/types/MechEntry'
 import { TABS, type Tab } from '@/screens/mechTabs'
 import { activatable } from '@/lib/activatable'
+import { useMediaQuery } from '@/hooks/useMediaQuery'
 import MechanicalCog from '@/components/mechanicus/MechanicalCog'
 import { mechEntryFields } from '@/components/mechanicus/mechEntryFields'
 
@@ -94,14 +95,16 @@ interface ArchiveProps {
 }
 
 export default function AdeptusMechanicusScreen({ forges, entries, onOpen, tab, onTabChange }: ArchiveProps) {
-  const [hoverId, setHover] = useState<string | null>(null)
+  const [activeId, setActive] = useState<string | null>(null)
+  const touch = useMediaQuery('(hover: none)')
 
   const nodes = useMemo<MechNode[]>(() => {
     if (tab === 'Forge Worlds') return forges.map(forgeToNode)
     return entries[tab].map(e => entryToNode(e, tab.toUpperCase()))
   }, [tab, forges, entries])
 
-  const hovered = useMemo(() => nodes.find(node => node.id === hoverId) ?? null, [hoverId, nodes])
+  // The last node stays active, so the pointer and Tab can reach the panel. A finger cannot hover: it starts on the first.
+  const active = nodes.find(node => node.id === activeId) ?? (touch ? nodes[0] : null)
 
   const n = nodes.length
   const R = 310
@@ -171,22 +174,20 @@ export default function AdeptusMechanicusScreen({ forges, entries, onOpen, tab, 
 
             {positions.map((pos, i) => {
               const node    = nodes[i]
-              const isHover = hoverId === node.id
+              const isActive = active === node
               return (
                 <g key={node.id}
-                  className={`mech-node ${isHover ? 'hover' : ''}`}
+                  className={`mech-node ${isActive ? 'active' : ''}`}
                   transform={`translate(${pos.x} ${pos.y})`}
                   {...activatable(() => onOpen(node.id))}
-                  onMouseEnter={() => setHover(node.id)}
-                  onMouseLeave={() => setHover(h => h === node.id ? null : h)}
-                  onFocus={() => setHover(node.id)}
-                  onBlur={() => setHover(h => h === node.id ? null : h)}
+                  onMouseEnter={() => setActive(node.id)}
+                  onFocus={() => setActive(node.id)}
                 >
                   <circle r="36" fill="none" stroke="var(--mech-line)" strokeWidth="0.5" opacity="0.5" />
                   <circle r="40" fill="rgba(0,0,0,0.001)" />
                   <MechanicalCog teeth={10} outer={22} inner={18} small
-                    cogFill={isHover ? 'var(--mech-line)' : 'var(--mech-cog)'}
-                    innerFill={isHover ? 'var(--mech-cog-inner)' : 'var(--mech-bg)'} />
+                    cogFill={isActive ? 'var(--mech-line)' : 'var(--mech-cog)'}
+                    innerFill={isActive ? 'var(--mech-cog-inner)' : 'var(--mech-bg)'} />
                   <line x1="0" y1="0"
                     x2={Math.cos(pos.a) * 56} y2={Math.sin(pos.a) * 56}
                     stroke="var(--mech-line)" strokeWidth="0.5" opacity="0.7" />
@@ -215,19 +216,19 @@ export default function AdeptusMechanicusScreen({ forges, entries, onOpen, tab, 
             })}
           </svg>
 
-          {hovered && (
-            <div className="mech-focus show">
-              <div className="mech-focus-kicker">{hovered.kicker}</div>
-              <h2>{hovered.name}</h2>
-              <p className="mech-focus-epithet">"{hovered.epithet}"</p>
-              {hovered.fields.length > 0 && (
+          {active && (
+            <div className="mech-focus">
+              <div className="mech-focus-kicker">{active.kicker}</div>
+              <h2>{active.name}</h2>
+              <p className="mech-focus-epithet">"{active.epithet}"</p>
+              {active.fields.length > 0 && (
                 <div className="mech-focus-grid">
-                  {hovered.fields.map(({ label, value }) => (
+                  {active.fields.map(({ label, value }) => (
                     <div key={label}><span>{label}</span><b>{value}</b></div>
                   ))}
                 </div>
               )}
-              <button className="mech-focus-open" onClick={() => onOpen(hovered.id)}>
+              <button className="mech-focus-open" onClick={() => onOpen(active.id)}>
                 Open Schematic ↗
               </button>
             </div>

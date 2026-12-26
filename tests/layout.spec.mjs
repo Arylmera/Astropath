@@ -52,6 +52,12 @@ for (const [width, height] of TOUCH_SCREENS) {
         expect((await place(page)).view).toBe('forge')
       }
     })
+
+    test('Open Schematic opens the active node', async ({ page, open }) => {
+      await open('mechanicus')
+      await page.getByRole('button', { name: /Open Schematic/ }).tap({ timeout: 2000 })
+      expect((await place(page)).view).toBe('forge')
+    })
   })
 }
 
@@ -70,6 +76,30 @@ for (const [width, height] of LAPTOPS) {
         }).map(label => label.textContent)
       })
       expect(hidden).toEqual([])
+    })
+  })
+}
+
+for (const [width, height] of [...LAPTOPS, [1024, 600], [1920, 1080]]) {
+  test.describe(`mouse and keyboard at ${width}x${height}`, () => {
+    test.use({ viewport: { width, height } })
+
+    test('Open Schematic waits for the mouse and for Tab', async ({ page, open }) => {
+      const schematic = page.getByRole('button', { name: /Open Schematic/ })
+      await open('mechanicus')
+      const nodes = page.locator('.mech-node')
+      const count = await nodes.count()
+      const top = () => page.evaluate(() => document.querySelector('.mech-diagram').getBoundingClientRect().top + scrollY)
+      const before = await top()
+      for (let i = 0; i < count; i++) await nodes.nth(i).locator('circle').first().hover({ timeout: 2000 })
+      expect(await top(), 'the panel does not move the diagram').toBe(before)
+      await schematic.click({ timeout: 2000 })
+      expect((await place(page)).view).toBe('forge')
+
+      await open('mechanicus')
+      await nodes.last().focus()
+      await page.keyboard.press('Tab')
+      await expect(schematic).toBeFocused()
     })
   })
 }
