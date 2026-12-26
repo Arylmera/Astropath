@@ -43,7 +43,7 @@ Section index (line → banner / block):
 ### src/data/astropath.ts (9 lines)
 Aggregator. Default export `DATA: AstropathData = { primarchs, legions, mechanicus, mechCategories, sororitas }`. Re-exports from `./primarchs`, `./legions`, `./mechanicus`, `./sororitas`. Single data entry point.
 
-### src/App.tsx (229 lines)
+### src/App.tsx (228 lines)
 Root component: nav state, theme switching, view routing. Record layouts live in their archive's folder under `src/components/`.
 - State: `nav {view, id}`, `theme` (void|archive|cathedral|codex), `mechTab`.
 - LocalStorage keys: `astropath.nav`, `astropath.theme`, `astropath.mechTab`.
@@ -57,4 +57,4 @@ Section index:
 - `44` — `archiveOf(view)`
 - `50` — `NOT_FOUND`, `findById`, `MECH_ENTRIES`
 - `58` — `App()`: state, effects (incl. scroll-to-top on nav), record lookups, breadcrumb label
-- `101` — view switch, then the page shell
+- `98` — view switch, then the page shell

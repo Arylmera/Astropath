@@ -92,9 +92,7 @@ export default function App() {
   })()
 
   const openMechRecord = (id: string) => {
-    const entry = findById(MECH_ENTRIES, id)
-    setMechTab(entry ? entry.category : 'Forge Worlds')
-    go(entry ? 'mech-entry' : 'forge', id)
+    go(findById(MECH_ENTRIES, id) ? 'mech-entry' : 'forge', id)
   }
 
   const renderView = () => {
