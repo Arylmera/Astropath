@@ -1,166 +1,164 @@
+// @vitest-environment jsdom
 import assert from 'node:assert/strict'
-import { after, afterEach, before, describe, it } from 'node:test'
-import { startModuleLoader } from './helpers/app.mjs'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { createElement } from 'react'
+import { afterEach, beforeEach, describe, it, vi } from 'vitest'
+import App from '@/App'
 import { ids, readArchive, readAsset } from './helpers/archive.mjs'
-import { openApp } from './helpers/browser.mjs'
-
-let loader, App, app
-before(async () => {
-  loader = await startModuleLoader()
-  App = (await loader.load('/src/App.tsx')).default
-})
-afterEach(() => app?.close())
-after(() => loader.close())
 
 const NAV = 'astropath.nav'
 const MECH_TAB = 'astropath.mechTab'
-const at = (view, id = null, more = {}) => ({ [NAV]: JSON.stringify({ view, id }), ...more })
+const fetch = vi.fn()
 
-async function open(...args) {
-  app = await openApp(App, ...args)
-  return app
+beforeEach(() => {
+  localStorage.clear()
+  fetch.mockReset().mockImplementation(async (url) => new Response(readAsset(url.replace('/src/assets/', ''))))
+  vi.stubGlobal('fetch', fetch)
+  vi.stubGlobal('scrollTo', vi.fn())
+})
+afterEach(() => {
+  cleanup()
+  vi.unstubAllGlobals()
+})
+
+/** Opens the app for a visitor who left it at this view. */
+function open(view = 'galaxy', id = null, more = {}) {
+  const storage = { [NAV]: JSON.stringify({ view, id }), ...more }
+  for (const [key, value] of Object.entries(storage)) localStorage.setItem(key, value)
+  render(createElement(App))
 }
 
-/** The one element of this class (whose text holds `text`, when given). */
-function only(className, text = '') {
-  const found = app.all(className).filter((el) => el.textContent.includes(text))
-  assert.equal(found.length, 1, `.${className} "${text}"`)
-  return found[0]
-}
+const nav = () => JSON.parse(localStorage.getItem(NAV))
+const button = (name) => screen.getByRole('button', { name })
+const title = () => screen.getByRole('heading', { level: 1 }).textContent
+const lines = (selector) => [...document.querySelectorAll(selector)].map((el) => el.textContent)
 
 const admech = readArchive('admech')
 const forge = admech.find((record) => record.category === 'Forge World')
 const theology = admech.find((record) => record.category === 'Theology')
-const horusLore = readAsset('primarchs/horus/lore.md')
 
 describe('navigation', () => {
-  // [where the visitor is, what they click, its text, where it leads]
+  // [where the visitor is, what they click, where it leads]
   const steps = [
-    [at('galaxy'), 'galaxy-core-group', '', 'primarch', 'emperor'],
-    [at('galaxy'), 'galaxy-node', 'Horus', 'primarch', 'horus'],
-    [at('primarch', 'horus'), 'back-btn', '', 'galaxy', null],
-    [at('primarch', 'horus'), 'lexicon-links', 'Full Archive Record', 'lore', 'horus'],
-    [at('primarch', 'guilliman'), 'lexicon-links', 'His Legion', 'legion', 'ultramarines'],
-    [at('lore', 'horus'), 'lore-mast-back', '', 'primarch', 'horus'],
-    [at('legion', 'ultramarines'), 'back-btn', '', 'galaxy', null],
-    [at('legion', 'ultramarines'), 'primarch-card', '', 'primarch', 'guilliman'],
-    [at('mechanicus'), 'mech-node', forge.title.toUpperCase(), 'forge', forge.id],
-    [at('mechanicus', null, { [MECH_TAB]: 'Theology' }), 'mech-node', theology.title.toUpperCase(), 'mech-entry', theology.id],
-    [at('forge', forge.id), 'back-btn', '', 'mechanicus', null],
-    [at('forge', forge.id), 'lexicon-links', '', 'forge-lore', forge.id],
-    [at('forge-lore', forge.id), 'lore-mast-back', '', 'forge', forge.id],
-    [at('mech-entry', theology.id), 'back-btn', '', 'mechanicus', null],
-    [at('mech-entry', theology.id), 'lexicon-links', '', 'mech-lore', theology.id],
-    [at('mech-lore', theology.id), 'lore-mast-back', '', 'mech-entry', theology.id],
-    [at('order', 'overview'), 'lore-mast-back', '', 'sororitas', null],
-    [at('lore', 'horus'), 'chrome-left', '', 'galaxy', null],
+    [['galaxy'], 'The Emperor of Mankind', 'primarch', 'emperor'],
+    [['galaxy'], /^Horus/, 'primarch', 'horus'],
+    [['primarch', 'horus'], '← Galaxy Map', 'galaxy', null],
+    [['primarch', 'horus'], /^Full Archive Record/, 'lore', 'horus'],
+    [['primarch', 'guilliman'], /^His Legion/, 'legion', 'ultramarines'],
+    [['lore', 'horus'], '← Back to lexicon', 'primarch', 'horus'],
+    [['lore', 'horus'], /^← Return to/, 'primarch', 'horus'],
+    [['legion', 'ultramarines'], '← Galaxy Map', 'galaxy', null],
+    [['legion', 'ultramarines'], /^Roboute Guilliman/, 'primarch', 'guilliman'],
+    [['mechanicus'], new RegExp(`^${forge.title}`, 'i'), 'forge', forge.id],
+    [['mechanicus', null, { [MECH_TAB]: 'Theology' }], new RegExp(`^${theology.title}`, 'i'), 'mech-entry', theology.id],
+    [['forge', forge.id], '← Forge Worlds', 'mechanicus', null],
+    [['forge', forge.id], /^Full Archive Record/, 'forge-lore', forge.id],
+    [['forge-lore', forge.id], /^← (?!Return)/, 'forge', forge.id],
+    [['mech-entry', theology.id], /^← (?!Return)/, 'mechanicus', null],
+    [['mech-entry', theology.id], /^Full Archive Record/, 'mech-lore', theology.id],
+    [['mech-lore', theology.id], /^← (?!Return)/, 'mech-entry', theology.id],
+    [['order', 'overview'], '← Back to archive', 'sororitas', null],
+    [['lore', 'horus'], 'Astropath home', 'galaxy', null],
+    [['galaxy'], 'Adeptus Mechanicus', 'mechanicus', null],
+    [['galaxy'], 'Adepta Sororitas', 'sororitas', null],
+    [['mechanicus'], 'Primarchs', 'galaxy', null],
   ]
-  for (const [storage, target, text, view, id] of steps) {
-    it(`${storage[NAV]}: .${target} ${text} opens ${view} ${id ?? ''}`, async () => {
-      const app = await open(storage)
-      const scrolls = app.scrolls
-      await app.click(only(target, text))
-      assert.deepEqual(app.nav(), { view, id })
-      assert.equal(app.scrolls, scrolls + 1, 'the new page starts at its top')
-      assert.doesNotMatch(app.text(), /Not found|Unknown view/)
-    })
-  }
-
-  it('opens each Sororitas panel under its own id', async () => {
-    const app = await open(at('sororitas'))
-    const opened = []
-    for (let i = 0; i < app.all('sor-panel').length; i++) {
-      await app.click(app.all('sor-panel')[i])
-      opened.push(app.nav().id)
-      await app.click(only('lore-mast-back'))
-    }
-    assert.deepEqual(opened.sort(), ids(readArchive('sororitas')).sort())
+  it.each(steps)('from %j, %s opens %s %s', (from, name, view, id) => {
+    open(...from)
+    const before = title()
+    scrollTo.mockClear()
+    fireEvent.click(button(name))
+    assert.deepEqual(nav(), { view, id })
+    assert.deepEqual(scrollTo.mock.calls, [[0, 0]])
+    assert.equal(screen.queryByText(/Not found|Unknown view/), null)
+    if (!id || !from[1]) assert.notEqual(title(), before)
   })
 
-  it('switches archive from the header', async () => {
-    const app = await open()
-    const header = only('chrome-archives')
-    for (const [label, view] of [['Adeptus Mechanicus', 'mechanicus'], ['Adepta Sororitas', 'sororitas'], ['Primarchs', 'galaxy']]) {
-      await app.click(header.childNodes.find((button) => button.textContent === label))
-      assert.deepEqual(app.nav(), { view, id: null })
+  it('opens each Sororitas panel under its own id', () => {
+    open('sororitas')
+    const panels = () => document.querySelectorAll('.sor-panel')
+    const opened = []
+    for (let i = 0; i < panels().length; i++) {
+      fireEvent.click(panels()[i])
+      opened.push(nav().id)
+      fireEvent.click(button('Adepta Sororitas'))
     }
+    assert.deepEqual(opened.sort(), ids(readArchive('sororitas')).sort())
   })
 })
 
 describe('what the browser remembers', () => {
-  it('stores the Mechanicus tab', async () => {
-    const app = await open(at('mechanicus'))
-    await app.click(only('mech-tab', 'Theology'))
-    assert.equal(app.storage[MECH_TAB], 'Theology')
-    assert.ok(only('mech-node', theology.title.toUpperCase()))
+  it('stores the Mechanicus tab', () => {
+    open('mechanicus')
+    fireEvent.click(button('Theology'))
+    assert.equal(localStorage.getItem(MECH_TAB), 'Theology')
+    assert.ok(button(new RegExp(`^${theology.title}`, 'i')))
   })
 
-  it('stores the theme and puts it on the page', async () => {
-    const app = await open({ 'astropath.theme': 'archive' })
-    const shown = () => app.document.documentElement.getAttribute('data-theme')
-    assert.equal(shown(), 'archive')
-    await app.click(only('tweaks-toggle'))
-    await app.click(only('tweaks-opt', 'Codex'))
-    assert.equal(app.storage['astropath.theme'], 'codex')
-    assert.equal(shown(), 'codex')
+  it('stores the theme and puts it on the page', () => {
+    open('galaxy', null, { 'astropath.theme': 'archive' })
+    assert.equal(document.documentElement.dataset.theme, 'archive')
+    fireEvent.click(button('Tweaks menu'))
+    fireEvent.click(screen.getByRole('menuitemradio', { name: /^Codex/ }))
+    assert.equal(document.documentElement.dataset.theme, 'codex')
+    assert.equal(localStorage.getItem('astropath.theme'), 'codex')
   })
 })
 
 describe('focus panels', () => {
-  it('describes the primarch under the pointer and opens that one', async () => {
-    const app = await open()
-    await app.hover(only('galaxy-node', 'Horus'))
-    assert.match(only('galaxy-focus-name').textContent, /^Horus/)
-    await app.click(only('galaxy-focus-open'))
-    assert.deepEqual(app.nav(), { view: 'primarch', id: 'horus' })
+  it('describes the primarch under the pointer and opens that one', () => {
+    open()
+    fireEvent.mouseEnter(button(/^Horus/))
+    assert.match(screen.getByRole('heading', { level: 2 }).textContent, /^Horus/)
+    fireEvent.mouseLeave(button(/^Horus/))
+    fireEvent.click(button('Open Lexicon →'))
+    assert.deepEqual(nav(), { view: 'primarch', id: 'horus' })
   })
 
-  it('describes the forge world under the pointer', async () => {
-    const app = await open(at('mechanicus'))
-    await app.hover(only('mech-node', forge.title.toUpperCase()))
-    assert.ok(only('mech-focus').textContent.includes(`Titan Legion${forge.titanLegion}`))
+  it('describes the forge world under the pointer', () => {
+    open('mechanicus')
+    fireEvent.mouseEnter(button(new RegExp(`^${forge.title}`, 'i')))
+    assert.equal(screen.getByText('Titan Legion').nextSibling.textContent, forge.titanLegion)
   })
 })
 
 describe('lore records', () => {
-  const manifest = (label) => app.all('lore-manifest')[0].childNodes
-    .find((field) => field.firstChild.textContent === label).lastChild.textContent
+  const manifest = (label) => screen.getByText(label, { selector: 'dt' }).nextSibling.textContent
+  const loaded = () => screen.findAllByRole('heading', { level: 3 })
 
   it('shows the record on file, with its contents list and its counts', async () => {
-    const app = await open(at('lore', 'horus'))
-    const titles = [...horusLore.matchAll(/^## +(.+?)\r?$/gm)].map((match) => match[1])
+    open('lore', 'horus')
+    await loaded()
+    const titles = [...readAsset('primarchs/horus/lore.md').matchAll(/^## +(.+?)\r?$/gm)].map((match) => match[1])
     assert.ok(titles.length > 1)
-    assert.deepEqual(app.all('lore-toc-name').map((el) => el.textContent), titles)
-    assert.deepEqual(app.all('lore-doc-h-txt').map((el) => el.textContent), titles)
+    assert.deepEqual(lines('.lore-toc-name'), titles)
+    assert.deepEqual(lines('.lore-doc-h-txt'), titles)
     assert.equal(manifest('Sections'), String(titles.length))
-    const passages = app.all('lore-doc-section').flatMap((s) => s.childNodes).filter((n) => n.tagName === 'p')
-    assert.ok(passages.length > titles.length)
-    assert.equal(manifest('Passages'), String(passages.length))
+    assert.equal(manifest('Passages'), String(lines('.lore-doc p').length))
   })
 
   it('scrolls to the section picked in the contents list', async () => {
-    const app = await open(at('lore', 'horus'))
-    const link = app.all('lore-toc-list')[0].childNodes[1].firstChild
-    const section = app.byId(link.getAttribute('href').slice(1))
-    let scrolled = 0
-    section.scrollIntoView = () => { scrolled++ }
-    app.document.getElementById = app.byId
-    await app.click(link)
-    assert.equal(scrolled, 1)
-    assert.ok(section.textContent.includes(link.lastChild.textContent))
+    open('lore', 'horus')
+    const heading = (await loaded())[1]
+    const scrolled = []
+    Element.prototype.scrollIntoView = function () { scrolled.push(this) }
+    fireEvent.click(within(document.querySelector('.lore-toc')).getAllByRole('link')[1])
+    assert.deepEqual(scrolled, [heading.closest('section')])
   })
 
   it('fetches a record once in a session', async () => {
-    const app = await open(at('lore', 'rogal-dorn'))
-    await app.click(only('lore-mast-back'))
-    await app.click(only('lexicon-links', 'Full Archive Record'))
-    assert.ok(app.all('lore-doc-section').length > 0)
-    assert.equal(app.fetches.length, 1)
+    open('lore', 'rogal-dorn')
+    await loaded()
+    fireEvent.click(button('← Back to lexicon'))
+    fireEvent.click(button(/^Full Archive Record/))
+    await loaded()
+    assert.equal(fetch.mock.calls.length, 1)
   })
 
   it('says so when the record cannot be fetched', async () => {
-    const app = await open(at('lore', 'sanguinius'), () => new Response('', { status: 503 }))
-    assert.equal(only('lore-doc-state').textContent, 'Record unavailable.')
+    fetch.mockResolvedValue(new Response('', { status: 503 }))
+    open('lore', 'sanguinius')
+    await waitFor(() => assert.ok(screen.getByText('Record unavailable.')))
     assert.equal(manifest('Sections'), '—')
   })
 })

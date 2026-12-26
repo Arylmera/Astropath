@@ -1,8 +1,9 @@
 import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 
-const ASSETS = new URL('../../src/assets/', import.meta.url)
+const ASSETS = join(import.meta.dirname, '../../src/assets')
 
-export const readAsset = (path) => readFileSync(new URL(path, ASSETS), 'utf8')
+export const readAsset = (path) => readFileSync(join(ASSETS, path), 'utf8')
 
 const readJson = (path) => JSON.parse(readAsset(path))
 

@@ -1,14 +1,7 @@
 import assert from 'node:assert/strict'
-import { after, before, it } from 'node:test'
-import { renderNav, startModuleLoader } from './helpers/app.mjs'
-
-let loader, activatable, App
-before(async () => {
-  loader = await startModuleLoader()
-  activatable = (await loader.load('/src/lib/activatable.ts')).activatable
-  App = (await loader.load('/src/App.tsx')).default
-})
-after(() => loader.close())
+import { it } from 'vitest'
+import { activatable } from '@/lib/activatable'
+import { renderNav } from './helpers/app.mjs'
 
 function press(key) {
   const calls = { opened: 0, defaultPrevented: false }
@@ -25,7 +18,7 @@ it('leaves every other key to the browser', () => {
 })
 
 it('lets the keyboard reach the Emperor and the way home', () => {
-  const targets = [...renderNav(App, 'galaxy').matchAll(/<\w+ [^>]*role="button"[^>]*>/g)].map((m) => m[0])
+  const targets = [...renderNav('galaxy').matchAll(/<\w+ [^>]*role="button"[^>]*>/g)].map((m) => m[0])
   for (const label of ['The Emperor of Mankind', 'Astropath home']) {
     const target = targets.find((tag) => tag.includes(`aria-label="${label}"`))
     assert.match(target ?? '', /tabindex="0"/, label)

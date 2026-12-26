@@ -1,15 +1,8 @@
 import assert from 'node:assert/strict'
-import { after, before, describe, it } from 'node:test'
-import { startModuleLoader } from './helpers/app.mjs'
+import { afterEach, beforeEach, describe, it, vi } from 'vitest'
+import DATA from '@/data/astropath'
+import { loadLore } from '@/lib/lore'
 import { ids, readArchive, readAsset } from './helpers/archive.mjs'
-
-let loader, DATA, loadLore
-before(async () => {
-  loader = await startModuleLoader()
-  DATA = (await loader.load('/src/data/astropath.ts')).default
-  loadLore = (await loader.load('/src/lib/lore.ts')).loadLore
-})
-after(() => loader.close())
 
 describe('archive data', () => {
   it('lists every primarch in index order, each with a portrait', () => {
@@ -63,16 +56,12 @@ describe('archive data', () => {
 })
 
 describe('loadLore', () => {
-  const realFetch = globalThis.fetch
-  let requested
-  before(() => {
-    requested = []
-    globalThis.fetch = async (url) => {
-      requested.push(url)
-      return new Response(readAsset(url.replace('/src/assets/', '')))
-    }
+  const fetch = vi.fn()
+  beforeEach(() => {
+    fetch.mockReset().mockImplementation(async (url) => new Response(readAsset(url.replace('/src/assets/', ''))))
+    vi.stubGlobal('fetch', fetch)
   })
-  after(() => { globalThis.fetch = realFetch })
+  afterEach(() => vi.unstubAllGlobals())
 
   it('returns the markdown file of every record', async () => {
     for (const archive of ['primarchs', 'admech', 'sororitas']) {
@@ -84,13 +73,12 @@ describe('loadLore', () => {
   })
 
   it('returns an empty text for an unknown record, without a request', async () => {
-    requested.length = 0
     assert.equal(await loadLore('admech', 'no-such-record'), '')
-    assert.deepEqual(requested, [])
+    assert.equal(fetch.mock.calls.length, 0)
   })
 
-  it('rejects when the server refuses the file', async (t) => {
-    t.mock.method(globalThis, 'fetch', async () => new Response('', { status: 404 }))
+  it('rejects when the server refuses the file', async () => {
+    fetch.mockResolvedValue(new Response('', { status: 404 }))
     await assert.rejects(loadLore('admech', 'mars'), /404/)
   })
 })

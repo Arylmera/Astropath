@@ -132,11 +132,9 @@ build: {
 
 ## 6. Testing
 
-Today `npm test` runs `node --test` on `tests/*.test.mjs` (no test dependency, Node 22+). The tools below are the target if a runner is added.
-
 - **Vitest** for unit + component (`@testing-library/react`).
-- **Playwright** for e2e.
-- Colocate `*.test.ts(x)` next to source.
+- **Playwright** for e2e (not installed).
+- Tests live in `tests/*.test.mjs`. A file that clicks or runs effects starts with `// @vitest-environment jsdom`.
 - Test behavior, not implementation. No snapshot-only tests for logic.
 
 ## 7. React Patterns

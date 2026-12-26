@@ -1,14 +1,7 @@
 import assert from 'node:assert/strict'
-import { after, before, describe, it } from 'node:test'
-import { startModuleLoader } from './helpers/app.mjs'
+import { describe, it } from 'vitest'
+import { parseLoreMarkdown as parse } from '@/lib/lore'
 import { ids, readArchive, readAsset } from './helpers/archive.mjs'
-
-let loader, parse
-before(async () => {
-  loader = await startModuleLoader()
-  parse = (await loader.load('/src/lib/lore.ts')).parseLoreMarkdown
-})
-after(() => loader.close())
 
 const paragraphs = (md) => parse(md).flatMap((section) => section.paragraphs)
 
