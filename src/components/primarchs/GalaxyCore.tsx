@@ -24,7 +24,7 @@ export default function GalaxyCore({ emperor, coreHover, onMouseEnter, onMouseLe
     >
       <circle cx={cx} cy={cy} r="72" fill="rgba(0,0,0,0.001)" />
       <circle cx={cx} cy={cy} r="60" className="galaxy-core-glow" />
-      <circle cx={cx} cy={cy} r="38" className="galaxy-core-glow" opacity={0.18} />
+      <circle cx={cx} cy={cy} r="38" className="galaxy-core-glow" />
       <circle cx={cx} cy={cy} r="24" className="galaxy-core" />
       <circle cx={cx} cy={cy} r="4" fill="var(--accent)" />
       <text x={cx} y={cy - 80} className="galaxy-core-label galaxy-core-label-sm">The Astronomican</text>

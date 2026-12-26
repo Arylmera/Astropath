@@ -66,13 +66,12 @@ export default function PrimarchsScreen({ primarchs: allPrimarchs, onOpen }: Pro
 
           <circle cx={cx} cy={cy} r={r1} className="galaxy-orbit" />
           <circle cx={cx} cy={cy} r={r2} className="galaxy-orbit" />
-          <circle cx={cx} cy={cy} r={r2 + 50} className="galaxy-orbit" opacity={0.15} />
+          <circle cx={cx} cy={cy} r={r2 + 50} className="galaxy-orbit" />
 
           {positions.map(({ x, y, p }) => (
             <line key={`s-${p.id}`} x1={cx} y1={cy} x2={x} y2={y}
               className="galaxy-spoke"
-              strokeWidth={active === p.id ? 1 : 0.5}
-              opacity={active === p.id ? 0.6 : 0.15} />
+              strokeWidth={active === p.id ? 1 : 0.5} />
           ))}
 
           <GalaxyCore
