@@ -1,12 +1,7 @@
-import { writeFileSync, mkdirSync } from "node:fs";
-import { dirname, resolve, join } from "node:path";
-import { fileURLToPath } from "node:url";
-import { polishLore } from "./lib/lore-cleaner.mjs";
+import { join } from "node:path";
+import { assetsDir, refreshArchive } from "./lib/archive.mjs";
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
-const OUT_DIR = resolve(__dirname, "../src/assets/sororitas");
-
-const API = "https://warhammer40k.fandom.com/api.php";
+// node scripts/fetch-sororitas.mjs [assets folder]
 
 const ENTRIES = [
   { id: "overview",            category: "overview",  title: "Adepta Sororitas",           page: "Adepta_Sororitas" },
@@ -28,57 +23,4 @@ const ENTRIES = [
   { id: "sisters-battle",      category: "related",   title: "Sisters of Battle",          page: "Sisters_of_Battle" },
 ];
 
-function stripWikitext(s) {
-  let t = s;
-  for (let i = 0; i < 8; i++) t = t.replace(/\{\{[^{}]*\}\}/g, "");
-  t = t.replace(/\[\[(?:File|Image):[^\]]*\]\]/gi, "");
-  t = t.replace(/\[\[([^\]|]+)\|([^\]]+)\]\]/g, "$2");
-  t = t.replace(/\[\[([^\]]+)\]\]/g, "$1");
-  t = t.replace(/<ref[^>]*\/>/g, "");
-  t = t.replace(/<ref[^>]*>[\s\S]*?<\/ref>/g, "");
-  t = t.replace(/<[^>]+>/g, "");
-  t = t.replace(/'{2,5}/g, "");
-  t = t.replace(/\{\|[\s\S]*?\|\}/g, "");
-  t = t.replace(/^=+\s*(.+?)\s*=+\s*$/gm, "\n## $1\n");
-  t = t.replace(/\n{3,}/g, "\n\n").trim();
-  return t;
-}
-
-async function fetchPage(page) {
-  const url = `${API}?action=parse&page=${encodeURIComponent(page)}&format=json&prop=wikitext&redirects=1`;
-  const res = await fetch(url, { headers: { "User-Agent": "astropath-lore-fetch/1.0" } });
-  if (!res.ok) throw new Error(`HTTP ${res.status} for ${page}`);
-  const json = await res.json();
-  if (json.error) throw new Error(`API error for ${page}: ${json.error.info}`);
-  return json.parse?.wikitext?.["*"] ?? "";
-}
-
-const out = [];
-
-for (const e of ENTRIES) {
-  process.stdout.write(`fetching ${e.title}... `);
-  try {
-    const raw = await fetchPage(e.page);
-    const lore = polishLore(stripWikitext(raw));
-    out.push({ ...e, source: `https://warhammer40k.fandom.com/wiki/${e.page}`, lore });
-    console.log(`ok (${lore.length} chars)`);
-  } catch (err) {
-    console.log(`FAIL: ${err.message}`);
-    out.push({ ...e, source: `https://warhammer40k.fandom.com/wiki/${e.page}`, lore: "", error: err.message });
-  }
-  await new Promise(r => setTimeout(r, 400));
-}
-
-mkdirSync(OUT_DIR, { recursive: true });
-for (const p of out) {
-  const { lore, ...meta } = p;
-  writeFileSync(join(OUT_DIR, `${p.id}.json`), JSON.stringify(meta, null, 2) + "\n");
-  writeFileSync(join(OUT_DIR, `${p.id}.md`), (lore ?? "").replace(/\s+$/, "") + "\n");
-}
-writeFileSync(join(OUT_DIR, "index.json"), JSON.stringify({
-  fetchedAt: new Date().toISOString(),
-  source: "Warhammer 40k Fandom Wiki (CC-BY-SA)",
-  count: out.length,
-  order: out.map(p => p.id),
-}, null, 2) + "\n");
-console.log(`\nwrote ${out.length} files + index.json to ${OUT_DIR}`);
+await refreshArchive({ dir: join(assetsDir(), "sororitas"), entries: ENTRIES });
