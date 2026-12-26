@@ -164,6 +164,12 @@ describe('lore records', () => {
     assert.equal(manifest('Passages'), String(lines('.lore-doc p').length))
   })
 
+  it('lets the keyboard reach the text, which has its own scroll bar', async () => {
+    open('lore', 'horus')
+    await loaded()
+    assert.equal(screen.getByRole('article', { name: /^Horus/ }).tabIndex, 0)
+  })
+
   it.each([[false, 'smooth'], [true, 'auto']])('scrolls to the section picked in the contents list (less motion: %s)', async (matches, behavior) => {
     vi.stubGlobal('matchMedia', (query) => ({ matches: matches && query === '(prefers-reduced-motion: reduce)' }))
     open('lore', 'horus')

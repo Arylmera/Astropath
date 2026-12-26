@@ -168,7 +168,8 @@ export default function ArchiveLoreView({
             )}
           </aside>
 
-          <article className="lore-article">
+          {/* It scrolls on its own, so the keyboard must be able to reach it. */}
+          <article className="lore-article" tabIndex={0} aria-label={title}>
             <div className="lore-article-meta">
               <span>SOURCE · Warhammer 40k Fandom · CC-BY-SA</span>
               <span>{filename}</span>
