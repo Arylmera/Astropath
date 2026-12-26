@@ -3,6 +3,7 @@ import { activatable } from '@/lib/activatable'
 import { allegianceClass } from '@/lib/lexicon'
 import BackButton from '@/components/shared/BackButton'
 import LoreList from '@/components/shared/LoreList'
+import RemoteImage from '@/components/shared/RemoteImage'
 
 interface Props {
   legion: Legion
@@ -13,19 +14,17 @@ interface Props {
 
 export default function LegionView({ legion, primarch, onOpenPrimarch, onBack }: Props) {
   const loyalClass = allegianceClass(legion.allegiance)
+  const backdrop = { alt: '', 'aria-hidden': true, loading: 'lazy', decoding: 'async' } as const
+  const primarchImage = primarch && <img {...backdrop} src={primarch.portrait} />
 
   return (
     <div className="view">
       <div className="legion-scene">
         {(legion.image || primarch) && (
           <div className="legion-portrait-bg">
-            <img
-              src={legion.image ?? primarch!.portrait}
-              alt=""
-              aria-hidden
-              loading="lazy"
-              decoding="async"
-            />
+            {legion.image
+              ? <RemoteImage {...backdrop} src={legion.image} fallback={primarchImage} />
+              : primarchImage}
           </div>
         )}
         <div className="legion">

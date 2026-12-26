@@ -149,6 +149,27 @@ describe('focus panels', () => {
   })
 })
 
+describe('remote portraits', () => {
+  const portrait = (selector) => document.querySelector(`${selector} img`)
+
+  it('shows the cog when the image of a Mechanicus record cannot be loaded', () => {
+    open('forge', forge.id)
+    assert.equal(portrait('.lexicon-portrait').getAttribute('src'), forge.image)
+    const without = document.querySelectorAll('.lexicon-portrait svg').length
+    fireEvent.error(portrait('.lexicon-portrait'))
+    assert.ok(portrait('.lexicon-portrait') === null)
+    assert.ok(document.querySelectorAll('.lexicon-portrait svg').length > without)
+  })
+
+  it('shows the primarch when the image of a legion cannot be loaded', () => {
+    const legion = readArchive('space-marines').find((record) => record.image && record.primarchId)
+    open('legion', legion.id)
+    assert.equal(portrait('.legion-portrait-bg').getAttribute('src'), legion.image)
+    fireEvent.error(portrait('.legion-portrait-bg'))
+    assert.equal(portrait('.legion-portrait-bg').getAttribute('src'), portrait('.primarch-card').getAttribute('src'))
+  })
+})
+
 describe('lore records', () => {
   const manifest = (label) => screen.getByText(label, { selector: 'dt' }).nextSibling.textContent
   const loaded = () => screen.findAllByRole('heading', { level: 3 })
