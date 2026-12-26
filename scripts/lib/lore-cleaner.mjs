@@ -41,11 +41,3 @@ export function polishLore(input) {
 
   return t.trim();
 }
-
-// Given a parsed JSON object shaped like { lore: string, ... }, return a
-// new object with `lore` polished. Leaves all other fields untouched.
-export function polishLoreEntry(entry) {
-  if (!entry || typeof entry !== "object") return entry;
-  if (typeof entry.lore !== "string") return entry;
-  return { ...entry, lore: polishLore(entry.lore) };
-}

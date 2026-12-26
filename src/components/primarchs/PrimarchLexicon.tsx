@@ -16,7 +16,6 @@ export default function PrimarchLexicon({ primarch, legion, onBack, onOpenRecord
 
   return (
     <Lexicon
-      variant={primarch.isEmperor ? 'emperor' : 'primarch'}
       portrait={<img src={primarch.portrait} alt={primarch.name} decoding="async" />}
       meta={[
         `${metaLabel} · ${primarch.num}`,
@@ -50,7 +49,6 @@ export default function PrimarchLexicon({ primarch, legion, onBack, onOpenRecord
       />
       {legion && (
         <RecordLink
-          className=""
           kicker={`His Legion · ${legion.num} · ${legion.allegiance}`}
           name={legion.name}
           arrow="Open file →"

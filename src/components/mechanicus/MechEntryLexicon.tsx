@@ -14,7 +14,6 @@ interface Props {
 export default function MechEntryLexicon({ entry, onBack, onOpenRecord }: Props) {
   return (
     <Lexicon
-      variant="forge"
       portrait={<MechPortrait image={entry.image} />}
       portraitClass="forge-portrait"
       meta={[

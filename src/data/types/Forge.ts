@@ -8,7 +8,6 @@ export interface Forge {
   dogma: string
   colors: string
   primacy: string
-  iconSeed: string
   lore: string[]
   image?: string
 }

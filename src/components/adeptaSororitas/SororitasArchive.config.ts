@@ -6,8 +6,6 @@ export const CATEGORY_ORDER = [
   'related',
 ] as const
 
-export type CategoryKey = typeof CATEGORY_ORDER[number]
-
 export const CATEGORY_COPY: Record<string, { title: string; lede: string }> = {
   overview: {
     title: 'Foundations of the Sisterhood',

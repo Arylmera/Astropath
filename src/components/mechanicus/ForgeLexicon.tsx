@@ -13,7 +13,6 @@ interface Props {
 export default function ForgeLexicon({ forge, onBack, onOpenRecord }: Props) {
   return (
     <Lexicon
-      variant="forge"
       portrait={<MechPortrait image={forge.image} />}
       portraitClass="forge-portrait"
       meta={[

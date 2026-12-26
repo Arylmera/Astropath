@@ -4,15 +4,14 @@ interface Props {
   kicker: string
   name: string
   arrow?: string
-  className?: string
   onOpen: () => void
 }
 
 /** Banner of a lexicon page that opens a linked file. */
-export default function RecordLink({ kicker, name, arrow = 'Open record →', className = 'lore-link', onOpen }: Props) {
+export default function RecordLink({ kicker, name, arrow = 'Open record →', onOpen }: Props) {
   return (
     <div
-      className={`lexicon-links ${className}`}
+      className="lexicon-links"
       {...activatable(onOpen)}
     >
       <div className="lexicon-links-l">

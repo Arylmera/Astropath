@@ -16,7 +16,6 @@ export default function OrderLexicon({ order, onBack, onOpenRecord }: Props) {
 
   return (
     <Lexicon
-      variant="order"
       portrait={<StainedGlass icon={order.icon} halo={halo} gold={gold} stroke={stroke} />}
       portraitClass="order-portrait"
       meta={[

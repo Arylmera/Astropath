@@ -14,6 +14,5 @@ export interface Primarch {
   status: string
   portrait: string
   isEmperor?: boolean
-  hue: number
   lore: string[]
 }

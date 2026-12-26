@@ -18,7 +18,6 @@ type RawPrimarch = {
   allegiance: Allegiance
   status: string
   isEmperor?: boolean
-  hue: number
   lore: string[]
 }
 
@@ -53,7 +52,6 @@ const primarchs: Primarch[] = inIndexOrder(dataModules, primarchsIndex.order)
     status:     m.status,
     portrait:   portraitById.get(m.id) ?? '',
     ...(m.isEmperor ? { isEmperor: true } : {}),
-    hue:        m.hue,
     lore:       m.lore,
   }))
 
