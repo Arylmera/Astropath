@@ -17,7 +17,7 @@ Local dev server runs at http://192.168.1.101:5173/
 ## Hot file map
 Before reading these files, pick the section from the index below and use `Read offset/limit` (e.g. `Read offset:220 limit:80`). Open the full file only when editing across regions. Update this map in the same commit if line numbers shift materially.
 
-### src/index.css (~648 lines)
+### src/index.css (~658 lines)
 Theme tokens + CSS variables. Four themes via `html[data-theme]`: void (default `:root`), archive, cathedral, codex.
 Token families: `--bg*`, `--text`, `--accent`, `--sor-glow` (Sororitas ambience), `--mech-*` (Mechanicus).
 
@@ -28,17 +28,17 @@ Section index (line → banner / block):
 - `90` — `html[data-theme="codex"]` tokens
 - `117` — Base (incl. mobile overflow unlocks)
 - `147` — Chrome (incl. mobile header media query)
-- `200` — View container
-- `208` — Galaxy map (incl. responsive header/focus)
-- `302` — Lexicon
-- `344` — Legion
-- `388` — Tweaks
-- `418` — Misc (focus-visible, ::selection, reduced-motion)
-- `428` — Motion (riseIn, mechSpin, corePulse, dotPulse, staggers)
-- `446` — Lore record view
-- `532` — Mechanicus Archive
-- `576` — Sororitas Archive
-- `640` — Forge + Order lexicon portraits
+- `205` — View container
+- `213` — Galaxy map (incl. responsive header/focus)
+- `307` — Lexicon
+- `350` — Legion
+- `394` — Tweaks
+- `424` — Misc (focus-visible, ::selection, reduced-motion)
+- `436` — Motion (riseIn, mechSpin, corePulse, dotPulse, staggers)
+- `454` — Lore record view
+- `540` — Mechanicus Archive
+- `584` — Sororitas Archive
+- `648` — Forge + Order lexicon portraits
 
 ### src/data/astropath.ts (9 lines)
 Aggregator. Default export `DATA: AstropathData = { primarchs, legions, mechanicus, mechCategories, sororitas }`. Re-exports from `./primarchs`, `./legions`, `./mechanicus`, `./sororitas`. `App.tsx` also reads `./sororitasEntries` (every Sororitas panel, not only the Orders).

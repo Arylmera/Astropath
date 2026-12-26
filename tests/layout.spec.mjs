@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { expect, test as base } from '@playwright/test'
 
 // The app keeps the place in the browser storage, so a test opens any page from there.
@@ -156,3 +157,63 @@ for (const width of [320, 360, 390, 721, 768, 1024]) {
     }
   })
 }
+
+test('no name of the galaxy map runs into the dot of another primarch', async ({ page, open }) => {
+  await open('galaxy')
+  const hits = await page.evaluate(() => {
+    const nodes = [...document.querySelectorAll('.galaxy-node')]
+    const meets = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top
+    return nodes.flatMap(node => [...node.querySelectorAll('text')].flatMap(text => nodes
+      .filter(other => other !== node && meets(text.getBoundingClientRect(), other.querySelector('.galaxy-node-ring').getBoundingClientRect()))
+      .map(other => `${text.textContent} / ${other.getAttribute('aria-label')}`)))
+  })
+  expect(hits).toEqual([])
+})
+
+for (const width of [721, 800, 1000]) {
+  test(`the name in the header ends inside a window of ${width}px`, async ({ page, open }) => {
+    await page.setViewportSize({ width, height: 800 })
+    for (const [view, id] of [['mech-entry', 'standard-template-construct'], ['order', 'order-martyred-lady'], ['legion', 'emperors-children']]) {
+      await open(view, id)
+      const crumb = await page.locator('.chrome-crumb').boundingBox()
+      expect(crumb.x + crumb.width, id).toBeLessThanOrEqual(width)
+      expect(crumb.width, id).toBeGreaterThan(60)
+    }
+  })
+}
+
+test('every title fits a phone of 320px', async ({ page, open }) => {
+  await page.setViewportSize({ width: 320, height: 800 })
+  const read = folder => JSON.parse(readFileSync(new URL(`../src/assets/${folder}/index.json`, import.meta.url), 'utf8')).order
+  const forges = new Set(read('admech').filter(id => JSON.parse(readFileSync(new URL(`../src/assets/admech/${id}.json`, import.meta.url), 'utf8')).category === 'Forge World'))
+  const pages = [
+    ...read('primarchs').flatMap(id => [['primarch', id], ['lore', id]]),
+    ...read('admech').flatMap(id => forges.has(id) ? [['forge', id], ['forge-lore', id]] : [['mech-entry', id], ['mech-lore', id]]),
+    ...read('sororitas').map(id => ['order', id]),
+  ]
+  await open('galaxy')
+  const cut = []
+  for (const [view, id] of pages) {
+    await page.evaluate(nav => localStorage.setItem('astropath.nav', nav), JSON.stringify({ view, id }))
+    await page.reload()
+    const right = await page.locator('h1').evaluate(title => {
+      const text = document.createRange()
+      text.selectNodeContents(title)
+      return text.getBoundingClientRect().right
+    })
+    if (right > 320) cut.push(`${view}/${id}`)
+  }
+  expect(cut).toEqual([])
+})
+
+test('the Theme button leaves the footer link free on a phone', async ({ page, open }) => {
+  await page.setViewportSize({ width: 360, height: 780 })
+  for (const [view, id] of [['galaxy'], ['mechanicus'], ['sororitas'], ['primarch', 'horus']]) {
+    await open(view, id)
+    await page.evaluate(() => scrollTo(0, document.body.scrollHeight))
+    const link = await page.locator('.app-footer-link').boundingBox()
+    const button = await page.locator('.tweaks-toggle').boundingBox()
+    const apart = link.x + link.width <= button.x || link.y + link.height <= button.y || link.y >= button.y + button.height
+    expect(apart, view).toBe(true)
+  }
+})

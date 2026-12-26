@@ -172,7 +172,7 @@ a { color: inherit; text-decoration: none; }
   font-family: var(--font-mono); font-size: 11px; color: var(--text-muted);
   letter-spacing: 0.14em; text-transform: uppercase;
 }
-.chrome-nav { display: flex; gap: 4px; align-items: center; }
+.chrome-nav { display: flex; gap: 4px; align-items: center; min-width: 0; }
 .chrome-nav button {
   font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.14em;
   text-transform: uppercase; color: var(--text-muted);
@@ -185,8 +185,13 @@ a { color: inherit; text-decoration: none; }
   font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.14em;
   text-transform: uppercase; color: var(--accent);
   padding: 8px 14px; border: 1px solid var(--border); background: var(--bg-raised);
+  min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
-.chrome-archives button { white-space: nowrap; }
+.chrome-archives button { white-space: nowrap; flex-shrink: 0; }
+@media (max-width: 900px) {
+  .chrome-sub { display: none; }
+  .chrome-nav button { padding: 8px; letter-spacing: 0.06em; }
+}
 @media (max-width: 720px) {
   /* In the flow, so a header of any height leaves the page title visible. */
   .chrome { position: sticky; flex-wrap: wrap; gap: 8px; padding: 10px 14px; background: var(--bg); pointer-events: auto; }
@@ -194,7 +199,7 @@ a { color: inherit; text-decoration: none; }
   .chrome-nav { width: 100%; flex-wrap: wrap; row-gap: 2px; }
   .chrome-nav button { padding: 6px; font-size: 10px; letter-spacing: 0.04em; }
   .chrome-sep { display: none; }
-  .chrome-crumb { padding: 6px 8px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .chrome-crumb { padding: 6px 8px; max-width: 100%; }
 }
 
 /* ====== View container ====== */
@@ -310,7 +315,7 @@ html[data-theme="archive"] .galaxy-focus-open { color: #f7f2e6; }
 .lexicon-corner { position: absolute; width: 32px; height: 32px; pointer-events: none; z-index: 2; }
 .lexicon-corner.tl { top: 24px; left: 24px; border-top: 1px solid var(--accent); border-left: 1px solid var(--accent); }
 .lexicon-corner.tr { top: 24px; right: 24px; border-top: 1px solid var(--accent); border-right: 1px solid var(--accent); }
-.lexicon-portrait-meta { position: absolute; left: 32px; bottom: 32px; z-index: 2; display: flex; flex-direction: column; gap: 4px; font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.24em; text-transform: uppercase; color: var(--text-dim); }
+.lexicon-portrait-meta { position: absolute; left: 22px; bottom: 24px; padding: 8px 10px; background: color-mix(in srgb, var(--bg) 88%, transparent); z-index: 2; display: flex; flex-direction: column; gap: 4px; font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.24em; text-transform: uppercase; color: var(--text-dim); }
 .lexicon-portrait-meta > span:first-child { color: var(--accent); }
 .lexicon-info { padding: 72px 64px 80px 56px; max-width: 880px; position: relative; }
 @media (max-width: 900px) { .lexicon-info { padding: 48px 32px 64px; } }
@@ -319,6 +324,7 @@ html[data-theme="archive"] .galaxy-focus-open { color: #f7f2e6; }
 .lexicon-kicker-num { color: var(--accent); }
 .lexicon-kicker::before { content: ''; width: 32px; height: 1px; background: var(--accent); }
 .lexicon-name { font-family: var(--font-display); font-weight: 300; font-size: clamp(56px, 7vw, 92px); letter-spacing: -0.02em; line-height: 0.95; margin: 20px 0 8px; color: var(--text); }
+@media (max-width: 480px) { .lexicon-name { font-size: 11.5vw; overflow-wrap: anywhere; } }
 .lexicon-epithet { font-family: var(--font-display); font-style: italic; font-weight: 300; font-size: clamp(20px, 2.4vw, 28px); color: var(--text-dim); margin: 0 0 36px; }
 .lexicon-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 40px; }
 .chip { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; background: var(--bg-chip); border: 1px solid var(--border); font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--text-dim); }
@@ -417,6 +423,8 @@ html[data-theme="archive"] .galaxy-focus-open { color: #f7f2e6; }
 
 /* ====== Misc ====== */
 :focus-visible { outline: 1px solid var(--accent); outline-offset: 2px; }
+/* Takes the focus when a page opens; an outline around the whole page says nothing. */
+.app-main:focus { outline: none; }
 ::selection { background: var(--accent); color: var(--bg-deep); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
@@ -646,3 +654,5 @@ html[data-theme="archive"] .galaxy-focus-open { color: #f7f2e6; }
 .app-footer { display: flex; justify-content: center; padding: 24px 20px 32px; font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.24em; text-transform: uppercase; color: var(--text-muted); }
 .app-footer-link { color: inherit; text-decoration: none; }
 .app-footer-link:hover { color: var(--accent); }
+/* On a phone, the last line of the page ends above the Theme button. */
+@media (max-width: 720px) { .app-footer { padding-bottom: 76px; } }
