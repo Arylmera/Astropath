@@ -1,4 +1,5 @@
 import type { View } from '@/data/types'
+import { activatable } from '@/lib/activatable'
 
 interface Props {
   view: View
@@ -19,7 +20,7 @@ export default function Chrome({ view, archive, onHome, onArchive, currentLabel 
 
   return (
     <header className="chrome">
-      <div className="chrome-left" onClick={onHome} style={{ cursor: 'pointer' }}>
+      <div className="chrome-left" {...activatable(onHome)} aria-label="Astropath home" style={{ cursor: 'pointer' }}>
         <div className="chrome-mark">A</div>
         <div>
           <div className="chrome-title">Astropath</div>

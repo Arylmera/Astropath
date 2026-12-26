@@ -2,6 +2,7 @@ import { useState, useMemo } from 'react'
 import type { Forge } from '@/data/types'
 import type { MechEntry, MechCategory } from '@/data/types/MechEntry'
 import { TABS, type Tab } from '@/screens/mechTabs'
+import { activatable } from '@/lib/activatable'
 import MechanicalCog from '@/components/mechanicus/MechanicalCog'
 import { mechEntryFields } from '@/components/mechanicus/mechEntryFields'
 
@@ -175,14 +176,11 @@ export default function AdeptusMechanicusScreen({ forges, entries, onOpen, tab, 
                 <g key={node.id}
                   className={`mech-node ${isHover ? 'hover' : ''}`}
                   transform={`translate(${pos.x} ${pos.y})`}
-                  role="button"
-                  tabIndex={0}
+                  {...activatable(() => onOpen(node.id))}
                   onMouseEnter={() => setHover(node.id)}
                   onMouseLeave={() => setHover(h => h === node.id ? null : h)}
                   onFocus={() => setHover(node.id)}
                   onBlur={() => setHover(h => h === node.id ? null : h)}
-                  onClick={() => onOpen(node.id)}
-                  onKeyDown={e => e.key === 'Enter' && onOpen(node.id)}
                 >
                   <circle r="36" fill="none" stroke="var(--mech-line)" strokeWidth="0.5" opacity="0.5" />
                   <circle r="40" fill="rgba(0,0,0,0.001)" />

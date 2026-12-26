@@ -1,6 +1,7 @@
 import { Fragment } from 'react'
 import type { CSSProperties } from 'react'
 import type { SororitasEntry } from '@/data/sororitasEntries'
+import { activatable } from '@/lib/activatable'
 import StainedGlass from '@/components/adeptaSororitas/StainedGlass'
 import {
   CATEGORY_ORDER,
@@ -82,10 +83,7 @@ export default function AdeptaSororitasScreen({ entries, onOpen }: Props) {
                       '--glass-c': stroke,
                       '--stagger': Math.min(index, 8),
                     } as CSSProperties}
-                    onClick={() => onOpen(entry.id)}
-                    role="button"
-                    tabIndex={0}
-                    onKeyDown={(e) => e.key === 'Enter' && onOpen(entry.id)}
+                    {...activatable(() => onOpen(entry.id))}
                   >
                     <div className="sor-panel-glass">
                       {entry.icon && entry.glass ? (

@@ -1,4 +1,5 @@
 import type { Primarch } from '@/data/types'
+import { activatable } from '@/lib/activatable'
 import { cx, cy } from './galaxyUtils'
 
 interface Props {
@@ -13,9 +14,12 @@ export default function GalaxyCore({ emperor, coreHover, onMouseEnter, onMouseLe
   return (
     <g
       className={`galaxy-core-group ${coreHover ? 'hover' : ''}`}
+      {...(emperor && activatable(() => onOpen(emperor.id)))}
+      aria-label={emperor?.name}
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
-      onClick={() => emperor && onOpen(emperor.id)}
+      onFocus={onMouseEnter}
+      onBlur={onMouseLeave}
       style={{ cursor: emperor ? 'pointer' : 'default' }}
     >
       <circle cx={cx} cy={cy} r="72" fill="rgba(0,0,0,0.001)" />

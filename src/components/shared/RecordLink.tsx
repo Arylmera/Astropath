@@ -1,3 +1,5 @@
+import { activatable } from '@/lib/activatable'
+
 interface Props {
   kicker: string
   name: string
@@ -11,10 +13,7 @@ export default function RecordLink({ kicker, name, arrow = 'Open record →', cl
   return (
     <div
       className={`lexicon-links ${className}`}
-      onClick={onOpen}
-      role="button"
-      tabIndex={0}
-      onKeyDown={e => e.key === 'Enter' && onOpen()}
+      {...activatable(onOpen)}
     >
       <div className="lexicon-links-l">
         <div className="lexicon-links-kicker">{kicker}</div>

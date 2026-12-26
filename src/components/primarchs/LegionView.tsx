@@ -1,4 +1,5 @@
 import type { Legion, Primarch } from '@/data/types'
+import { activatable } from '@/lib/activatable'
 import { allegianceClass } from '@/lib/lexicon'
 import BackButton from '@/components/shared/BackButton'
 import LoreList from '@/components/shared/LoreList'
@@ -47,7 +48,7 @@ export default function LegionView({ legion, primarch, onOpenPrimarch, onBack }:
 
             <aside className="legion-side">
               {primarch && (
-                <div className="primarch-card" onClick={() => onOpenPrimarch(primarch.id)} role="button" tabIndex={0} onKeyDown={e => e.key === 'Enter' && onOpenPrimarch(primarch.id)}>
+                <div className="primarch-card" {...activatable(() => onOpenPrimarch(primarch.id))}>
                   <div className="primarch-card-img">
                     <img src={primarch.portrait} alt={primarch.name} loading="lazy" decoding="async" />
                   </div>
