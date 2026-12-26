@@ -1,6 +1,11 @@
 # TODO
 
-No open gaps. When a fetch or lookup fails, append it here.
+When a fetch or lookup fails, append it here.
+
+**Remote portraits that no longer load** (2026-12-26). The `image` URL of these records fails, so the page shows the cog or the primarch instead. Each needs a new URL:
+
+- `admech`: `belisarius-cawl`, `collegia-titanica`, `kataphron`, `legio-cybernetica`, `magos`, `mechanicum`, `skitarii`
+- `space-marines`: `blood-angels`, `death-guard`
 
 ## Notes
 
